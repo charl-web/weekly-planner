@@ -1,0 +1,3 @@
+{ "id": "offline-queue", "name": "Offline queue", "version": "1.0.0", "type": "feature", "defaultOn": true,
+  "description": "Timer starts and stops and task completions made while offline are saved and sent when you're back online, with the right times.",
+  "ui": "ui.js" }

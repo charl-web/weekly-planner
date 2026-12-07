@@ -1,0 +1,2616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week Planner</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; form-action 'none'">
+<style>
+@font-face{font-family:'IBM Plex Sans';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans Condensed';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-sans-condensed-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans Condensed';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-sans-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans Condensed';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-sans-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2')}
+/* Layout: header with refresh + Everhour timer, a row of five working-day boxes (calendar auto-filled, tasks dropped in by hand), then the backlog with filters beside the last-20 completed list. */
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --sunk: #eef1f6;
+  --ink: #18202e;
+  --muted: #5b6577;
+  --line: #dde2ea;
+  --accent: #2a4fb8;
+  --accent-soft: #e6ecfa;
+  --good: #1f7a4d;
+  --warn: #a35b00;
+  --bad: #b3261e;
+  --cal: #6b4fb0;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151d; --surface: #181e29; --sunk: #141924; --ink: #e8ecf3; --muted: #9aa4b6; --line: #2a3242;
+    --accent: #8aa6ff; --accent-soft: #212c48; --good: #5cc78f; --warn: #f0a94a; --bad: #ff8a80; --cal: #b49cf5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151d; --surface: #181e29; --sunk: #141924; --ink: #e8ecf3; --muted: #9aa4b6; --line: #2a3242;
+  --accent: #8aa6ff; --accent-soft: #212c48; --good: #5cc78f; --warn: #f0a94a; --bad: #ff8a80; --cal: #b49cf5;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font-body); }
+.wrap { max-width: 1480px; margin: 0 auto; padding: 20px 20px 60px; display: grid; gap: 20px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: .01em; }
+h1 { font-size: 26px; font-weight: 700; }
+h2 { font-size: 19px; font-weight: 600; }
+h3 { font-size: 15px; font-weight: 600; }
+.num, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button, select, input { font: inherit; color: inherit; }
+.btn { font-weight: 500; font-size: 13px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 11px; cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: var(--accent); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.small { padding: 2px 8px; font-size: 12px; }
+.btn.stop { border-color: var(--bad); color: var(--bad); }
+.btn.go { border-color: var(--good); color: var(--good); }
+
+header.top { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; justify-content: space-between; }
+.title-block { display: grid; gap: 2px; }
+.sync { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+.sync .err { color: var(--bad); }
+.actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.timer { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-height: 38px; font-size: 13px; max-width: 620px; }
+.timer.on { border-color: var(--good); box-shadow: inset 3px 0 0 var(--good); }
+.timer .clock { font-family: var(--font-mono); font-size: 15px; font-weight: 500; }
+.timer .what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 280px; }
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
+@media (prefers-reduced-motion: no-preference) { .timer.on .pulse { animation: pulse 1.6s ease-in-out infinite; } }
+@keyframes pulse { 50% { opacity: .3; } }
+
+.banner { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 8px; padding: 10px 14px; font-size: 13px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.banner.bad { border-left-color: var(--bad); }
+.toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 13px; max-width: min(560px, 90vw); z-index: 10; }
+.toast[hidden] { display: none; }
+
+/* days */
+.days { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 4px; }
+.day { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; display: grid; grid-template-rows: auto 1fr; min-height: 340px; }
+.day.today { border-color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
+.day-head { padding: 10px 12px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 2px; }
+.day-head .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.day-head .tag-today { font: 600 11px var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+.day-head .load { font-size: 12px; color: var(--muted); }
+.day-body { padding: 8px; display: flex; flex-direction: column; gap: 6px; min-height: 120px; }
+.day-body.over, .backlog-list.over { background: var(--accent-soft); outline: 2px dashed var(--accent); outline-offset: -4px; border-radius: 6px; }
+.empty-day { color: var(--muted); font-size: 12px; text-align: center; padding: 18px 8px; border: 1px dashed var(--line); border-radius: 6px; }
+.ev { display: grid; grid-template-columns: 44px 1fr; gap: 6px; font-size: 12.5px; padding: 5px 7px; border-radius: 5px; background: color-mix(in srgb, var(--cal) 10%, var(--surface)); border-left: 3px solid var(--cal); }
+.ev .t { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+.ev .n { overflow-wrap: anywhere; }
+.ev.declined .n { text-decoration: line-through; color: var(--muted); }
+.ev .rsvp { font-size: 11px; color: var(--warn); }
+.ev a { text-decoration: none; }
+.ev a:hover { text-decoration: underline; }
+
+/* cards */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; display: grid; grid-template-columns: 20px 1fr; gap: 4px 8px; cursor: grab; position: relative; }
+.card.dragging { opacity: .45; }
+.card.drop-before { box-shadow: 0 -3px 0 var(--accent); }
+.card.timing { border-color: var(--good); box-shadow: inset 3px 0 0 var(--good); }
+.day .card { padding: 7px 8px; }
+.card .chk { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+.card .main { min-width: 0; display: grid; gap: 3px; }
+.card .ttl { font-weight: 500; overflow-wrap: anywhere; }
+.card .ttl a { text-decoration: none; }
+.card .ttl a:hover { text-decoration: underline; }
+.meta { display: flex; flex-wrap: wrap; gap: 3px 6px; align-items: center; font-size: 11.5px; color: var(--muted); }
+.pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 10px; background: var(--sunk); color: var(--muted); white-space: nowrap; }
+.pill.asana { background: color-mix(in srgb, #f06a6a 16%, transparent); color: color-mix(in srgb, #c7413f 85%, var(--ink)); }
+.pill.email { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.pill.slack { background: color-mix(in srgb, #611f69 16%, transparent); color: #a4508b; }
+.pill.over { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
+.pill.soon { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.pill.mine { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); }
+.pill.imp3 { background: var(--bad); color: var(--surface); }
+.pill.imp2 { background: var(--warn); color: var(--surface); }
+.pill.imp1 { background: color-mix(in srgb, var(--muted) 30%, transparent); color: var(--ink); }
+.pill.ev-on { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); }
+.pill.carry { background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--warn); }
+.controls { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 3px; }
+.controls label { font-size: 11px; color: var(--muted); display: inline-flex; gap: 4px; align-items: center; }
+.controls select, .controls input { font-size: 12px; padding: 2px 4px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); }
+.controls input[type="date"] { width: 128px; }
+.controls input[type="time"] { width: 92px; }
+.x { position: absolute; top: 4px; right: 4px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 15px; line-height: 1; padding: 2px 5px; border-radius: 4px; }
+.x:hover { background: var(--sunk); color: var(--ink); }
+.day .card .main { padding-right: 14px; }
+.snip { font-size: 12px; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* lower area */
+.lower { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.panel-head { padding: 12px 14px; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
+.panel-head .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.chips { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.chip { font-size: 12.5px; font-weight: 500; border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 3px 10px; cursor: pointer; }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.filters select, .filters input[type="search"] { font-size: 12.5px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.filters input[type="search"] { width: 180px; }
+.filters label { font-size: 12.5px; display: inline-flex; gap: 5px; align-items: center; }
+.backlog-list { padding: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; min-height: 120px; align-content: start; }
+.backlog-note { padding: 0 14px 12px; font-size: 12px; color: var(--muted); }
+.done-list { padding: 6px 0; display: grid; }
+.done-item { display: grid; grid-template-columns: 20px 1fr; gap: 8px; padding: 7px 14px; border-top: 1px solid var(--line); }
+.done-item:first-child { border-top: 0; }
+.done-item .ttl { text-decoration: line-through; color: var(--muted); overflow-wrap: anywhere; }
+.done-item input { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
+.done-item.busy { opacity: .5; }
+.section-err { margin: 10px; font-size: 12.5px; padding: 8px 10px; border-radius: 6px; background: color-mix(in srgb, var(--bad) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--bad) 30%, var(--line)); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.loading { color: var(--muted); font-size: 12.5px; padding: 14px; }
+
+
+
+.day-sub { font: 600 11px var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--good); margin: 6px 2px 0; }
+.card.auto { border-style: dashed; border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+.card.other { cursor: default; }
+.dot-ev { width: 10px; height: 10px; border-radius: 50%; background: var(--good); margin: 5px 0 0 3px; }
+.addtime { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; margin-top: 4px; background: var(--sunk); border-radius: 6px; font-size: 12px; }
+.addtime label { display: inline-flex; gap: 4px; align-items: center; color: var(--muted); }
+.addtime input { font-size: 12px; padding: 2px 5px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); }
+.addtime input[type="text"] { width: 56px; font-family: var(--font-mono); }
+.connect { display: grid; gap: 6px; }
+.keyin { font-size: 13px; padding: 4px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); min-width: 220px; font-family: var(--font-mono); }
+
+/* pointer dragging */
+[data-drag] { cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+[data-drag].lift { transform: scale(1.03); box-shadow: 0 6px 18px rgba(0,0,0,.25); z-index: 4; }
+@media (pointer: coarse) { .grip { height: 14px; touch-action: none; } .grip::after { opacity: .6; } }
+body.is-dragging, body.is-dragging * { cursor: grabbing !important; -webkit-user-select: none !important; user-select: none !important; }
+.drag-float { box-shadow: 0 8px 24px rgba(0,0,0,.25); opacity: .92; border-radius: 6px; background: var(--surface); overflow: hidden; }
+[data-drag].dragging { opacity: .4; }
+/* create box tabs */
+.mt-tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; justify-self: start; }
+.mt-tabs button { all: unset; cursor: pointer; padding: 5px 14px; font-size: 13px; }
+.mt-tabs button.on { background: var(--accent); color: #fff; }
+.mt-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mt-group { display: grid; gap: 10px; }
+.mt-group[hidden] { display: none; }
+.lbl-w { width: 70px; flex: none; }
+/* categories */
+.pill.cat { background: color-mix(in srgb, var(--muted) 16%, transparent); color: var(--ink); }
+.cat-head { grid-column: 1 / -1; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 10px 2px 0; }
+.cat-head:first-child { margin-top: 0; }
+/* quick links + email links */
+.lkbtn { all: unset; cursor: pointer; font-size: 10px; line-height: 16px; width: 16px; text-align: center; flex: none; border-radius: 3px; opacity: .55; }
+.lkbtn:hover, .lkbtn:focus-visible { opacity: 1; background: var(--accent-soft); }
+.lkbtn:focus-visible { outline: 2px solid var(--accent); }
+.cc.xs .lkbtn { line-height: 10px; width: 12px; font-size: 8px; }
+.lk { color: var(--good); font-weight: 600; }
+.near { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.toast-act { all: unset; cursor: pointer; font-weight: 700; text-decoration: underline; margin-left: 8px; }
+.elink-in { display: grid; gap: 6px; }
+.elink-in input[type=text], .ctask input[type=text] { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; min-width: 0; flex: 1; }
+.elink-in select, .ctask select { max-width: 100%; flex: 1; min-width: 0; }
+.ctask { display: grid; gap: 6px; padding: 8px; border: 1px dashed var(--line); border-radius: 8px; }
+.ctask label.inline > .muted:first-child { width: 52px; flex: none; }
+/* linked meetings */
+.cc-ev .open { all: unset; cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
+.cc-ev .open:focus-visible { outline: 2px solid var(--accent); }
+.cc-ev .cc-row .cc-t { flex: 1; min-width: 0; }
+.cc-ev.linked { background: linear-gradient(90deg, color-mix(in srgb, var(--cal) 15%, var(--surface)) 0 70%, color-mix(in srgb, var(--good) 14%, var(--surface))); }
+.cc-ev.linked.live { box-shadow: inset 0 0 0 1.5px var(--good); }
+.cc-ev .lk { color: var(--good); font-weight: 600; }
+.cc-ev .lk-t { color: var(--good); }
+.modal.meet .ev-title { font-size: 18px; font-weight: 600; }
+.modal.meet select { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; width: 100%; }
+.modal.meet .lbl { font-size: 13px; }
+.modal.meet .small { font-size: 12px; margin: 0; }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+/* new meeting */
+.grid-body { cursor: default; }
+.ghost.new { border-color: var(--cal); background: color-mix(in srgb, var(--cal) 18%, transparent); color: var(--ink); font-weight: 600; }
+.cc-ev.pending { opacity: .7; border-left-style: dashed; }
+.modal.meet { padding: 14px 16px; display: grid; gap: 10px; width: min(460px, 100%); }
+.mt-head { display: flex; align-items: center; justify-content: space-between; }
+.mt-head h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0; }
+.mt-head .x { all: unset; cursor: pointer; font-size: 20px; padding: 0 6px; color: var(--muted); }
+.modal.meet input[type=text], .modal.meet input[type=email], .modal.meet input[type=date], .modal.meet input[type=time], .modal.meet textarea { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; box-sizing: border-box; }
+.modal.meet .mt-title { font-size: 18px; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; padding: 4px 2px; width: 100%; }
+.modal.meet .mt-title:focus { outline: none; border-bottom-color: var(--accent); }
+.modal.meet textarea { width: 100%; resize: vertical; }
+.modal.meet input[type=text]:not(.mt-title), .modal.meet input[type=email] { width: 100%; }
+.mt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mt-field { display: grid; gap: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips:empty { display: none; }
+.gchip { display: inline-flex; align-items: center; gap: 4px; background: var(--accent-soft); border-radius: 12px; padding: 2px 4px 2px 10px; font-size: 12px; }
+.gchip button { all: unset; cursor: pointer; padding: 0 5px; font-size: 14px; }
+.mt-check { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.meet-ico { width: 16px; height: 12px; border-radius: 2px; background: #00832d; position: relative; }
+.meet-ico::after { content: ""; position: absolute; right: -5px; top: 2px; border: 4px solid transparent; border-left: 5px solid #00832d; }
+.mt-err { color: var(--bad); font-size: 12px; }
+.mt-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mt-foot a { font-size: 12px; }
+/* day navigation */
+.daynav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 10px 44px; }
+.daynav .nav-l { display: flex; align-items: center; gap: 6px; }
+.daynav .btn.icon { width: 30px; padding: 4px 0; font-size: 18px; line-height: 1; }
+.daynav .range { font-size: 15px; margin-left: 6px; }
+.daynav .nav-tot { font-size: 12px; color: var(--muted); }
+.daynav .nav-new { display: flex; gap: 6px; }
+.daynav .seg { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.daynav .seg button { all: unset; cursor: pointer; padding: 4px 10px; font-size: 12px; border-right: 1px solid var(--line); }
+.daynav .seg button.on { background: var(--accent); color: #fff; }
+.daynav .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.daynav .seg .muted { padding: 0 8px 0 2px; font-size: 12px; }
+.day-head .booked { font: 11px var(--font-mono); color: var(--muted); white-space: nowrap; flex: none; }
+.day-head .row h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.day-head .booked .tag-today { font-size: 10px; }
+.day-head .fill { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--line) 70%, transparent); overflow: hidden; margin-top: 2px; }
+.day-head .fill i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.day-head .fill.over i { background: var(--bad); }
+@media (max-width: 700px) { .daynav { margin-left: 0; } .daynav .nav-tot { order: 3; width: 100%; } }
+/* calendar timeline */
+.days { display: grid; grid-template-columns: 44px repeat(5, minmax(150px, 1fr)); gap: 0 8px; overflow-x: auto; padding-bottom: 4px; align-items: stretch; }
+.day { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.day > .day-head, .day > .allday, .day > .grid-body { flex: none; }
+.day-head { padding: 8px 10px; border-bottom: 1px solid var(--line); display: grid; gap: 2px; align-content: center; box-sizing: border-box; }
+.day-head h3 { font-size: 14px; }
+.day-head .load { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.allday { display: grid; gap: 3px; align-content: start; padding: 0 4px; overflow: hidden; box-sizing: border-box; }
+.allday:not(:empty) { padding: 4px; border-bottom: 1px solid var(--line); }
+.allday .ev { grid-template-columns: auto 1fr; font-size: 11px; padding: 2px 5px; }
+.gutter { position: relative; }
+.gutter-labels { position: relative; }
+.gutter-labels span { position: absolute; right: 2px; transform: translateY(-50%); font: 10px var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.gutter-labels span.half { opacity: .45; }
+.gutter-labels span:first-child { transform: none; }
+.grid-body { position: relative; border-bottom: 1px solid var(--line);
+  background-image: linear-gradient(to bottom, var(--line) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px);
+  background-size: 100% 60px, 100% 30px; }
+.cc { position: absolute; box-sizing: border-box; border-radius: 5px; padding: 2px 4px; font-size: 11px; line-height: 1.25; overflow: hidden; border-left: 3px solid; z-index: 1; }
+.cc:hover { z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+.cc-ev { background: color-mix(in srgb, var(--cal) 15%, var(--surface)); border-left-color: var(--cal); }
+.cc-ev.declined { opacity: .55; text-decoration: line-through; }
+.cc-ev a { color: inherit; text-decoration: none; }
+.cc-ev .cc-t { font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.cc-task { background: color-mix(in srgb, var(--accent) 13%, var(--surface)); border-left-color: var(--accent); cursor: grab; }
+.cc-seg { background: color-mix(in srgb, var(--good) 13%, var(--surface)); border-left-color: var(--good); }
+.cc.live { box-shadow: inset 0 0 0 1.5px var(--good); }
+.cc.done .open { text-decoration: line-through; color: var(--muted); }
+.cc.done { opacity: .85; }
+.cc-row { display: flex; align-items: flex-start; gap: 4px; min-width: 0; }
+.cc .chk { width: 12px; height: 12px; margin: 1px 0 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+.cc .open { all: unset; cursor: pointer; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.cc .open:focus-visible { outline: 2px solid var(--accent); }
+.cc .tbtn { width: 16px; height: 16px; font-size: 7px; flex: none; }
+.cc-m { color: var(--muted); font: 10px var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-m.faint { font-family: var(--font-body); }
+.cc-m .live { color: var(--good); font-weight: 600; }
+.cc.sm .open { -webkit-line-clamp: 1; }
+.cc.xs { padding: 0 4px; line-height: 12px; }
+.cc.xs .cc-m { display: none; }
+.cc.xs .open { -webkit-line-clamp: 1; font-size: 10px; }
+.cc.xs .chk, .cc.xs .tbtn { width: 10px; height: 10px; }
+.grip { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; cursor: ns-resize; }
+.grip::after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 18px; margin-left: -9px; height: 2px; border-radius: 1px; background: var(--accent); opacity: 0; }
+.cc-task:hover .grip::after, .cc.resizing .grip::after { opacity: .8; }
+.cc.resizing { z-index: 5; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+.ghost { position: absolute; left: 2px; right: 2px; border: 2px dashed var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 5px; font: 10px var(--font-mono); color: var(--accent); padding: 1px 4px; pointer-events: none; z-index: 6; box-sizing: border-box; }
+.ghost[hidden] { display: none; }
+.grid-body .nowline { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid var(--bad); z-index: 7; pointer-events: none; }
+.grid-body .nowline::before { content: ""; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
+.loose { margin: 6px; padding: 5px; border: 1px dashed var(--line); border-radius: 6px; display: flex; flex-direction: column; gap: 4px; flex: 1 0 auto; align-self: stretch; }
+.loose.over { background: var(--accent-soft); border-color: var(--accent); }
+.loose .mini { padding: 4px 6px; }
+.loose .mini .open { font-size: 12px; }
+.day-sub { font: 600 10px var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--good); margin: 2px 2px 0; }
+.day-sub.plain { color: var(--muted); margin-top: 0; }
+.day.today { border-color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
+@media (max-width: 1100px) { .lower { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .wrap { padding: 16px; } .backlog-list { grid-template-columns: 1fr; } }
+
+/* v4: compact day cards, list rows, pop-up, Everhour status */
+.mini { background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; display: grid; grid-template-columns: 18px 1fr; gap: 2px 7px; cursor: grab; align-items: start; }
+.mini.timing { border-color: var(--good); box-shadow: inset 3px 0 0 var(--good); }
+.mini.auto { border-style: dashed; border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+.mini.dragging { opacity: .45; }
+.mini.drop-before { box-shadow: 0 -3px 0 var(--accent); }
+.mini { grid-template-columns: 18px 1fr auto; }
+.mini .sub { grid-column: 2 / 4; }
+.tbtn { width: 22px; height: 22px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--good) 55%, var(--line)); background: var(--surface); color: var(--good); font-size: 10px; line-height: 1; cursor: pointer; padding: 0; display: grid; place-items: center; }
+.tbtn:hover { background: color-mix(in srgb, var(--good) 12%, var(--surface)); }
+.tbtn.on { border-color: var(--bad); color: var(--bad); }
+.tbtn:disabled { opacity: .5; cursor: default; }
+.mini .chk { width: 15px; height: 15px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+.mini .open { all: unset; cursor: pointer; font-weight: 500; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.mini .open:hover { text-decoration: underline; }
+.mini .open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.mini .sub { grid-column: 2; font-size: 11.5px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.mini .sub .tt { color: var(--good); font-weight: 600; font-family: var(--font-mono); }
+.mini .sub .live { color: var(--good); font-weight: 600; }
+.mini.seg { border-left: 3px solid var(--good); background: color-mix(in srgb, var(--good) 6%, var(--surface)); cursor: default; }
+.mini .when { font-family: var(--font-mono); font-size: 11.5px; color: var(--good); font-weight: 600; }
+.mini.done .open { text-decoration: line-through; color: var(--muted); }
+.pill.done { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+
+.slots { display: grid; }
+.slot { position: relative; display: grid; grid-template-columns: 38px 1fr; min-height: 30px; border-top: 1px dashed color-mix(in srgb, var(--line) 80%, transparent); }
+.slot.hour { border-top: 1px solid var(--line); }
+.slot .lbl { font: 10.5px var(--font-mono); color: var(--muted); padding-top: 3px; font-variant-numeric: tabular-nums; }
+.slot.half .lbl { opacity: .55; }
+.slot-items { display: flex; flex-direction: column; gap: 4px; padding: 3px 0 3px 4px; min-width: 0; border-left: 3px solid transparent; }
+.slot.busy-ev .slot-items { border-left-color: color-mix(in srgb, var(--cal) 40%, transparent); }
+.slot.busy-task .slot-items { border-left-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.slot.busy-seg .slot-items { border-left-color: color-mix(in srgb, var(--good) 45%, transparent); }
+.slot.now { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.slot .nowline { position: absolute; left: 34px; right: 0; height: 0; border-top: 2px solid var(--bad); pointer-events: none; z-index: 1; }
+.slot .nowline::before { content: ""; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
+.slot.over { background: var(--accent-soft); outline: 2px dashed var(--accent); outline-offset: -2px; }
+.slot .ev { grid-template-columns: 1fr; gap: 0; }
+.loose { margin-top: 8px; padding: 6px; border: 1px dashed var(--line); border-radius: 6px; display: flex; flex-direction: column; gap: 5px; min-height: 40px; }
+.loose.over { background: var(--accent-soft); border-color: var(--accent); }
+.day-sub.plain { color: var(--muted); margin-top: 0; }
+.day-body { padding: 6px 8px 8px; }
+.idot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.idot.i3 { background: var(--bad); } .idot.i2 { background: var(--warn); } .idot.i1 { background: var(--muted); }
+
+.row-item { background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; display: grid; grid-template-columns: 18px 1fr; gap: 4px 8px; cursor: grab; }
+.row-item.timing { border-color: var(--good); box-shadow: inset 3px 0 0 var(--good); }
+.row-item .chk { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+.row-item .open { all: unset; cursor: pointer; font-weight: 500; overflow-wrap: anywhere; }
+.row-item .open:hover { text-decoration: underline; }
+.row-item .open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.row-item .quick { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 2px; }
+.row-item .quick select { font-size: 12px; padding: 2px 4px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); }
+.pill.sched { background: var(--accent-soft); color: var(--accent); }
+
+.overlay { position: fixed; inset: 0; background: rgba(10, 14, 22, .45); display: grid; place-items: center; z-index: 20; padding: 16px; }
+.overlay[hidden] { display: none; }
+.modal { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; width: min(520px, 100%); max-height: calc(100% - 32px); overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.modal-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; position: relative; }
+.modal-head h2 { font-size: 18px; padding-right: 28px; overflow-wrap: anywhere; }
+.modal-head .x { top: 10px; right: 10px; font-size: 20px; }
+.modal-body { padding: 12px 16px 16px; display: grid; gap: 12px; }
+.field { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; font-size: 13px; }
+.field > span:first-child { color: var(--muted); }
+.field select, .field input { font-size: 13px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); max-width: 220px; }
+.field .inline { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.modal-foot { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; padding-top: 4px; border-top: 1px solid var(--line); }
+.snipbox { font-size: 13px; color: var(--muted); background: var(--sunk); border-radius: 6px; padding: 8px 10px; }
+
+.evdiag { position: relative; }
+.evdiag summary { list-style: none; cursor: pointer; font-size: 12px; color: var(--muted); padding: 4px 6px; border-radius: 5px; }
+.evdiag summary::-webkit-details-marker { display: none; }
+.evdiag summary:hover { background: var(--sunk); color: var(--ink); }
+.evdiag .pane { position: absolute; right: 0; top: 30px; z-index: 15; width: 340px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18); display: grid; gap: 6px; font-size: 12.5px; }
+.evdiag dl { display: grid; grid-template-columns: 110px 1fr; gap: 3px 8px; margin: 0; }
+.evdiag dt { color: var(--muted); }
+.evdiag dd { margin: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 12px; }
+.evdiag .ok { color: var(--good); } .evdiag .no { color: var(--bad); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="title-block">
+      <h1>Week Planner</h1>
+      <div class="sync" id="sync" aria-live="polite"></div>
+    </div>
+    <div class="actions">
+      <div class="timer" id="timer" aria-live="polite"><span class="muted">Everhour: checking…</span></div>
+      <button class="btn" type="button" id="refreshBtn" title="Fetch Asana and Everhour again">Refresh</button>
+      <button class="btn" type="button" id="appSettingsBtn" title="Asana and Everhour keys, export or import your plan" onclick="window.plannerBridge.invoke('settings:open')">Settings</button>
+      <button class="btn" type="button" id="installBtn" hidden>Install as Mac app</button>
+    </div>
+  </header>
+
+  <div id="banners"></div>
+
+  <div class="daynav" id="daynav"></div>
+  <section aria-label="Your working days" class="days" id="days"></section>
+
+  <div class="lower">
+    <section class="panel" aria-labelledby="backlogTitle">
+      <div class="panel-head">
+        <div class="row">
+          <h2 id="backlogTitle">Tasks &amp; emails <span class="muted num" id="backlogCount"></span></h2>
+        </div>
+        <div class="filters" role="group" aria-label="Filters">
+          <span class="chips" id="typeChips"></span>
+          <span class="chips" id="statusChips"></span>
+          <span class="chips" id="catChips" aria-label="Category"></span>
+          <select id="sourceSel" aria-label="Project or source"></select>
+          <span class="chips" id="dueChips"></span>
+          <select id="impSel" aria-label="Importance">
+            <option value="0">Any importance</option>
+            <option value="3">High only</option>
+            <option value="2">Medium and up</option>
+            <option value="1">Marked only</option>
+          </select>
+          <select id="sortSel" aria-label="Sort">
+            <option value="due">Sort: due date</option>
+            <option value="imp">Sort: importance</option>
+            <option value="cat">Sort: category</option>
+            <option value="project">Sort: project</option>
+            <option value="tracked">Sort: tracked today</option>
+          </select>
+          <input type="search" id="searchBox" placeholder="Search" aria-label="Search tasks and emails">
+        </div>
+      </div>
+      <div class="backlog-list" id="backlog" aria-label="Unplanned items. Drag here to unplan."></div>
+      <p class="backlog-note">Everything shows here, scheduled or not. Drag a row onto a day or use “Schedule for…”. Click a task's name for its details. Emails are your unread inbox (no promotions or social).</p>
+    </section>
+
+    <section class="panel" aria-labelledby="doneTitle">
+      <div class="panel-head"><div class="row"><h2 id="doneTitle">Completed</h2><span class="muted" style="font-size:12px">Last 20 · untick to reopen</span></div></div>
+      <div class="done-list" id="doneList"></div>
+    </section>
+  </div>
+</div>
+<div class="overlay" id="meetOv" hidden><div class="modal meet" id="meetBox" role="dialog" aria-modal="true" aria-labelledby="meetTitle"></div></div>
+<div class="overlay" id="overlay" hidden><div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="host.js"></script>
+<script>
+"use strict";
+const TZ = "Africa/Johannesburg";
+const S_ASANA = "Asana", S_CAL = "Google Calendar", S_GMAIL = "Gmail", S_SLACK = "Slack", S_EV = "host:Everhour__API_key_";
+const isMsg = it => !!it && (it.type === "email" || it.type === "slack");
+const EMAIL_QUERY = "is:unread in:inbox -category:promotions -category:social";
+const STATE_KEY = "week-planner-state-v1";
+
+/* ---------- helpers ---------- */
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "text") el.textContent = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "dataset") Object.assign(el.dataset, v);
+    else if (v === true) el.setAttribute(k, "");
+    else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
+  return el;
+}
+const safeUrl = u => (typeof u === "string" && u.startsWith("https://")) ? u : null;
+const decode = s => { if (!s) return ""; try { return new DOMParser().parseFromString(String(s), "text/html").documentElement.textContent || ""; } catch (e) { return String(s); } };
+const keyOfDate = d => d.toLocaleDateString("en-CA", { timeZone: TZ });
+const nowKey = () => keyOfDate(new Date());
+const kd = k => new Date(k + "T12:00:00Z");
+const addDays = (k, n) => { const d = kd(k); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const dow = k => kd(k).getUTCDay();
+const dayLabel = k => kd(k).toLocaleDateString("en-ZA", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+const shortDate = k => kd(k).toLocaleDateString("en-ZA", { day: "numeric", month: "short", timeZone: "UTC" });
+const fmtH = n => (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, "") + "h";
+const fmtDur = s => { s = Math.round((s || 0) / 60); return s < 60 ? s + "m" : Math.floor(s / 60) + "h" + (s % 60 ? " " + s % 60 + "m" : ""); };
+const fmtClock = s => { s = Math.max(0, Math.floor(s)); const hh = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60; return `${hh}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`; };
+const fmtTime = t => t ? new Date(t).toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }) : "…";
+const clone = o => JSON.parse(JSON.stringify(o));
+const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
+const isGid = s => /^\d{1,30}$/.test(s || "");
+let toastT;
+function toast(msg, action) {
+  const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false;
+  if (action) t.append(" ", h("button", { class: "toast-act", type: "button", text: action.label, onclick: () => { t.hidden = true; action.fn(); } }));
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, action ? 9000 : 6000);
+}
+function errText(server, e) {
+  const name = server === S_EV ? "Everhour" : server;
+  switch (e && e.code) {
+    case "needs_reauth": return `Check your ${name} key in Settings.`;
+    case "server_not_connected": return `${name} isn't connected. Add your key in Settings.`;
+    case "selection_required": return `You have more than one ${name} connector. Check Settings.`;
+    case "not_in_manifest": return `${name} isn't allowed for this page. Check Settings.`;
+    case "approval_required": return `${name} needs your approval for this page.`;
+    case "blocked_by_policy": return `Your organization blocks this ${name} action.`;
+    case "cancelled": return `You declined the ${name} request.`;
+    case "not_granted": case "capability_disabled": case "capability_removed": return `${name} isn't available in this view.`;
+    case "tool_error": return `${name} said: ${String(e.message || "error").slice(0, 160)}`;
+    case "server_unavailable": return `${name} didn't respond. Try Refresh in a moment.`;
+    case "ev_auth": return "Everhour rejected the saved API key. Connect again with a current key.";
+    case "ev_http": return `Everhour answered with an error (HTTP ${e.message}).`;
+    case "ev_exec": return `The app couldn't run its Everhour request (${e.message}).`;
+    case "ev_perm": return "The app needs “full access” to reach Everhour. Allow it under the app's Permissions.";
+    default: return `${name} couldn't be reached (${(e && e.code) || "error"}).`;
+  }
+}
+
+/* ---------- days ---------- */
+const isWork = k => { const w = dow(k); return w !== 0 && w !== 6; };
+function workDaysFrom(k, n) { const out = []; while (out.length < n) { if (isWork(k)) out.push(k); k = addDays(k, 1); } return out; }
+function shiftWork(k, steps) {
+  while (!isWork(k)) k = addDays(k, 1);
+  while (steps > 0) { k = addDays(k, 1); if (isWork(k)) steps--; }
+  while (steps < 0) { k = addDays(k, -1); if (isWork(k)) steps++; }
+  return k;
+}
+// How many days to show is remembered per device (so the iPad and the Mac can differ). Paging always starts at today.
+const VIEW_KEY = "weekplanner.days";
+let viewN = (() => {
+  try { const n = Number(localStorage.getItem(VIEW_KEY)); if ([1, 2, 3, 5].includes(n)) return n; } catch (e) {}
+  const w = window.innerWidth || 1200; return w < 600 ? 1 : w < 860 ? 2 : w < 1150 ? 3 : 5;
+})();
+let viewOff = 0;
+function workDays() { return workDaysFrom(shiftWork(nowKey(), viewOff), viewN); }
+function planDays() { return workDaysFrom(nowKey(), 10); }   // the days you can schedule into from menus
+let DAYS = workDays(), PLAN_DAYS = planDays();
+const lastDay = () => DAYS[DAYS.length - 1];
+function menuDays(it) { const set = new Set(PLAN_DAYS.concat(DAYS.filter(k => k >= nowKey()))); const p = it && state.plan[it.key]; if (p && p.day) set.add(p.day); return [...set].sort(); }
+const evFrom = () => addDays(DAYS[0] < nowKey() ? DAYS[0] : nowKey(), -7);
+const evTo = () => lastDay() > nowKey() ? lastDay() : nowKey();
+function setView(n, off) {
+  if (n != null) { viewN = n; try { localStorage.setItem(VIEW_KEY, String(n)); } catch (e) {} }
+  if (off != null) viewOff = off;
+  const fresh = workDays();
+  const changed = fresh.join() !== DAYS.join();
+  DAYS = fresh;
+  if (changed) { startWatches(); if (data.ev.mode === "api") evRecords(); }
+  renderAll();
+}
+
+/* ---------- state (per person) ---------- */
+const DEFAULT_STATE = { v: 1, plan: {}, meta: {}, done: [], emailDone: {}, timed: {}, segs: {}, running: null, links: { names: {}, ids: {}, emails: {} }, cats: { projects: {}, tasks: {}, list: [] } };
+let state = clone(DEFAULT_STATE);
+let db = null, uid = null, docRef = null, cacheRef = null, saving = false, dirty = false, saveTimer = null, stateLoaded = false;
+function normState(s) {
+  // Saved data arrives read-only, so work on a copy (otherwise nothing can be scheduled).
+  const o = Object.assign(clone(DEFAULT_STATE), clone(s || {}));
+  o.done = Array.isArray(o.done) ? o.done.slice(0, 20) : [];
+  const cutoff = addDays(nowKey(), -14);
+  for (const k of Object.keys(o.timed || {})) if (k < cutoff) delete o.timed[k];
+  o.segs = o.segs && typeof o.segs === "object" ? o.segs : {};
+  for (const k of Object.keys(o.segs)) if (k < cutoff || !Array.isArray(o.segs[k])) delete o.segs[k];
+  const L = o.links && typeof o.links === "object" ? o.links : {};
+  o.links = { names: L.names && typeof L.names === "object" ? L.names : {}, ids: L.ids && typeof L.ids === "object" ? L.ids : {}, emails: L.emails && typeof L.emails === "object" ? L.emails : {} };
+  const C = o.cats && typeof o.cats === "object" ? o.cats : {};
+  o.cats = { projects: C.projects && typeof C.projects === "object" ? C.projects : {}, tasks: C.tasks && typeof C.tasks === "object" ? C.tasks : {}, list: Array.isArray(C.list) ? C.list.filter(x => typeof x === "string" && x.trim()).slice(0, 30) : [] };
+  return o;
+}
+try { const ls = JSON.parse(localStorage.getItem(STATE_KEY) || "null"); if (ls) state = normState(ls); } catch (e) {}
+function scheduleSave() {
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+  if (!docRef) return;
+  clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 600);
+}
+async function saveNow() {
+  saveTimer = null;
+  if (saving) { dirty = true; return; }
+  saving = true;
+  try { await docRef.set(clone(state)); dbg("saved ok"); }
+  catch (e) { dbg("save ERR " + (e && (e.code + " " + e.message))); if (e && e.code === "quota_exceeded") toast("Your planner data is full. Clear some completed items."); else if (e && e.code !== "unavailable") toast("Couldn't save your planner (" + (e && e.code) + "). Changes stay on this device."); }
+  saving = false;
+  if (dirty) { dirty = false; saveNow(); }
+}
+
+/* ---------- data ---------- */
+const data = {
+  asana: { items: [], at: null, err: null, loaded: false },
+  email: { items: [], at: null, err: null, loaded: false },
+  slack: { items: [], at: null, err: null, loaded: false },
+  cal: { items: [], at: null, err: null, loaded: false },
+  // mode: "host" = Claude's local Everhour connector (inside Claude); "api" = installed Mac app talking to Everhour directly;
+  // "connect" = Mac app without a key yet; "none" = no Everhour here
+  ev: { mode: "none", timer: null, fetchedAt: 0, err: null, loaded: false, tracked: {}, records: [], recordsAt: 0, recordsFrom: "", me: null, who: "", perm: "?", keySaved: null, last: null }
+};
+let mcp = null, desktop = null, inApp = false, HOME = null;
+const pendingDone = new Set(), busyKeys = new Set();
+
+function workHours(t) {
+  const f = (t.custom_fields || []).find(c => c && c.name === "Work hours");
+  const n = f && parseFloat(f.display_value); return isFinite(n) ? n : null;
+}
+function parseAsana(payload) {
+  const list = (payload && (payload.data || payload.tasks)) || [];
+  return list.filter(t => t && t.gid && !t.completed).map(t => ({
+    key: "as:" + t.gid, type: "asana", gid: t.gid, name: t.name || "(untitled task)",
+    project: (t.projects && t.projects[0] && t.projects[0].name) || "No project",
+    projects: (t.projects || []).filter(p => p && p.gid).map(p => ({ gid: String(p.gid), name: p.name || "" })),
+    due: t.due_on || null, est: workHours(t), link: safeUrl(t.permalink_url) || `https://app.asana.com/0/0/${t.gid}/f`
+  }));
+}
+function parseEmail(payload) {
+  const list = (payload && payload.threads) || [];
+  return list.map(th => {
+    const m = (th.messages && th.messages[th.messages.length - 1]) || {};
+    const names = m.addressDisplayNames || [];
+    const sn = names.find(n => n.emailAddress === m.sender);
+    return {
+      key: "em:" + th.id, type: "email", threadId: th.id, name: decode(m.subject) || "(no subject)",
+      project: "Email", sender: (sn && sn.displayName) || m.sender || "Unknown sender", snippet: decode(m.snippet),
+      date: m.date ? keyOfDate(new Date(m.date)) : null, link: safeUrl(th.viewUrl) || safeUrl(m.viewUrl)
+    };
+  });
+}
+/* ---------- Slack: only messages you react to with 📌 ---------- */
+function slackClean(t) {
+  return String(t || "")
+    .replace(/<@[A-Z0-9]+\|([^>]+)>/g, "@$1").replace(/<@([A-Z0-9]+)>/g, "@someone")
+    .replace(/<!(channel|here|everyone)>/g, "@$1").replace(/<!subteam\^[A-Z0-9]+\|([^>]+)>/g, "$1")
+    .replace(/<#[A-Z0-9]+\|([^>]*)>/g, "#$1")
+    .replace(/<(https?:[^|>]+)\|([^>]+)>/g, "$2").replace(/<(https?:[^>]+)>/g, "$1")
+    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/:[a-z0-9_+-]+:/g, "").replace(/[ \t]+/g, " ").trim();
+}
+function parseSlack(payload, kind, me) {
+  let text = typeof payload === "string" ? payload : payload && (payload.results || payload.result || payload.text) || "";
+  if (typeof text !== "string") text = "";
+  const raw = [];
+  for (const block of text.split(/^### Result \d+ of \d+\s*$/m).slice(1)) {
+    const line = re => { const m = re.exec(block); return m ? m[1].trim() : ""; };
+    const chan = /^Channel:\s*(.+?)\s*\(ID:\s*([A-Z0-9]+)\)/m.exec(block);
+    const from = /^From:\s*(.*?)\s*\(ID:\s*([A-Z0-9]+)\)\s*(\[BOT\])?/m.exec(block);
+    const ts = line(/^Message_ts:\s*([\d.]+)/m);
+    const link = line(/^Permalink:\s*\[link\]\(([^)]+)\)/m).replace(/\\\//g, "/");
+    const ti = block.indexOf("\nText:");
+    if (!chan || !ts || ti < 0) continue;
+    let body = block.slice(ti + 6).split(/\n---\s*(\n|$)/)[0];
+    body = body.split("\n").map(l => l.replace(/^>\s?/, "")).join("\n").trim();
+    raw.push({ chName: chan[1], chId: chan[2], fromId: from ? from[2] : "", isBot: !!(from && from[3]), sender: from ? from[1].replace(/\s*<[^>]*>\s*$/, "").trim() : "", ts, link, body });
+  }
+  // DMs: once you've replied in a conversation, the messages before your reply drop off.
+  const myLast = {};
+  if (me) for (const r of raw) if (r.fromId === me && Number(r.ts) > (myLast[r.chId] || 0)) myLast[r.chId] = Number(r.ts);
+  const out = [], seenDm = new Set();
+  for (const r of raw.sort((a, b) => Number(b.ts) - Number(a.ts))) {
+    if (kind !== "saved" && kind !== "pin" && (r.isBot || (me && r.fromId === me))) continue;
+    if (kind === "dm") { if (Number(r.ts) <= (myLast[r.chId] || 0) || seenDm.has(r.chId)) continue; seenDm.add(r.chId); }
+    const clean = slackClean(r.body); if (!clean) continue;
+    const where = /^#/.test(r.chName) ? r.chName : /group/i.test(r.chName) ? "Group DM" : "DM";
+    const first = clean.split("\n").map(x => x.trim()).find(Boolean) || clean;
+    out.push({
+      key: "sl:" + r.chId + ":" + r.ts, type: "slack", threadId: "sl:" + r.chId + ":" + r.ts, kind, ts: Number(r.ts),
+      name: first.length > 110 ? first.slice(0, 107) + "…" : first, snippet: clean.length > 400 ? clean.slice(0, 397) + "…" : clean,
+      sender: r.sender || "Slack", where, project: "Slack", date: keyOfDate(new Date(Number(r.ts) * 1000)),
+      link: /^https:\/\/[a-z0-9-]+\.slack\.com\//i.test(r.link) ? r.link : null
+    });
+  }
+  return out;
+}
+const slackParts = { pin: [] };
+let slackMe = null, slackUnwatch = [];
+function slackData(kind, ev) {
+  const d = data.slack;
+  if (ev.type === "data") {
+    const p = ev.result && ev.result.payload;
+    let sig = ""; try { sig = JSON.stringify(p); } catch (e) {}
+    if (sig && sig === lastPayload["slack:" + kind] && !d.err) return;
+    lastPayload["slack:" + kind] = sig;
+    d.err = null; d.loaded = true; d.at = (ev.result.cache && ev.result.cache.storedAt) || Date.now();
+    slackParts[kind] = parseSlack(p, kind, slackMe);
+    const m = new Map();
+    for (const it of slackParts.pin) if (!m.has(it.key)) m.set(it.key, it);
+    d.items = [...m.values()].sort((a, b) => b.ts - a.ts);
+  } else {
+    d.err = ev.error; d.loaded = true;
+    if (["needs_reauth", "server_not_connected", "blocked_by_policy", "approval_required", "not_in_manifest"].includes(ev.error && ev.error.code)) { d.items = []; slackParts.pin = []; }
+  }
+  bgRender();
+}
+
+function parseCal(payload) {
+  const list = (payload && payload.events) || [];
+  const out = [];
+  for (const e of list) {
+    if (!e || e.status === "cancelled") continue;
+    const me = (e.attendees || []).find(a => a.self);
+    for (const a of e.attendees || []) if (a && a.email && !a.self && !a.resource && !/calendar\.google\.com$/.test(a.email)) knownGuests.add(String(a.email).toLowerCase());
+    const base = { id: e.id, name: e.summary || "(no title)", link: safeUrl(e.htmlLink), meet: safeUrl(e.conferenceUrl), rsvp: me ? me.responseStatus : null };
+    if (e.start && e.start.dateTime) {
+      const s = new Date(e.start.dateTime), en = new Date((e.end && e.end.dateTime) || e.start.dateTime);
+      out.push(Object.assign({}, base, { day: keyOfDate(s), allDay: false, start: s.toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }), hours: (en - s) / 3600000 }));
+    } else if (e.start && e.start.date) {
+      let k = e.start.date; let end = (e.end && e.end.date) || addDays(k, 1); if (end <= k) end = addDays(k, 1);
+      while (k < end) { out.push(Object.assign({}, base, { day: k, allDay: true, start: "", hours: 0 })); k = addDays(k, 1); }
+    }
+  }
+  return out;
+}
+const lastPayload = {};
+function sectionData(which, ev) {
+  const d = data[which];
+  if (ev.type === "data") {
+    const p = ev.result && ev.result.payload;
+    let sig = ""; try { sig = JSON.stringify(p); } catch (e) {}
+    if (sig && sig === lastPayload[which] && !d.err) { d.at = (ev.result.cache && ev.result.cache.storedAt) || d.at; return; }
+    lastPayload[which] = sig;
+    d.err = null; d.loaded = true;
+    d.at = (ev.result.cache && ev.result.cache.storedAt) || Date.now();
+    if (which === "asana") { d.items = parseAsana(p); reconcileDone(d.at); autoLoadTracked(); }
+    if (which === "email") d.items = parseEmail(p);
+    if (which === "cal") d.items = parseCal(p);
+  } else {
+    d.err = ev.error; d.loaded = true;
+    if (["needs_reauth", "server_not_connected", "blocked_by_policy", "approval_required", "not_in_manifest"].includes(ev.error && ev.error.code)) d.items = [];
+  }
+  bgRender();
+}
+let unwatch = [];
+function startWatches() {
+  unwatch.forEach(u => { try { u(); } catch (e) {} }); unwatch = [];
+  slackUnwatch.forEach(u => { try { u(); } catch (e) {} }); slackUnwatch = [];
+  if (!mcp) return;
+  const asanaIn = { assignee_any: "me", completed: false, sort_by: "due_date", sort_ascending: true, limit: 100, opt_fields: "name,due_on,completed,permalink_url,projects.gid,projects.name,custom_fields.name,custom_fields.display_value" };
+  const calIn = { startTime: DAYS[0] + "T00:00:00", endTime: lastDay() + "T23:59:59", orderBy: "startTime", pageSize: 250 };
+  const mailIn = { query: EMAIL_QUERY, pageSize: 40, view: "THREAD_VIEW_SUMMARY" };
+  const cache = { staleTime: 60000, gcTime: 86400000 };
+  unwatch.push(mcp.watchTool(S_ASANA, "search_tasks", asanaIn, ev => sectionData("asana", ev), { cache, refetchInterval: 300000 }));
+  unwatch.push(mcp.watchTool(S_GMAIL, "search_threads", mailIn, ev => sectionData("email", ev), { cache, refetchInterval: 300000 }));
+  unwatch.push(mcp.watchTool(S_CAL, "list_events", calIn, ev => sectionData("cal", ev), { cache, refetchInterval: 300000 }));
+  // Slack: only messages you react to with 📌 (:pushpin:).
+  const slackBase = { sort: "timestamp", limit: 20, include_context: false, natural_language_query: "", response_format: "detailed" };
+  unwatch.push(mcp.watchTool(S_SLACK, "slack_search_public_and_private", Object.assign({ filters: "hasmy::pushpin:" }, slackBase), ev => slackData("pin", ev), { cache, refetchInterval: 180000 }));
+  if (data.ev.mode === "host") {
+    unwatch.push(mcp.watchTool(S_EV, "everhour_get_current_timer", {}, onHostTimer, { cache: { staleTime: 10000, gcTime: 600000 }, refetchInterval: 15000 }));
+    unwatch.push(mcp.watchTool(S_EV, "everhour_get_task", { entries_from: evFrom(), entries_to: evTo() }, onHostRecords, { cache: { staleTime: 30000, gcTime: 86400000 }, refetchInterval: 60000 }));
+  }
+}
+async function approve(server, tool, input) {
+  try { await mcp.callTool(server, tool, input); await mcp.invalidate(server).catch(() => {}); }
+  catch (e) { toast(errText(server, e)); }
+}
+
+/* ---------- Everhour, direct from the installed Mac app ---------- */
+// Your API key stays in a private file on this Mac (chmod 600), read by curl itself. It never goes to Claude or into saved data.
+const confPath = () => HOME + "/.week-planner/everhour-curl.conf";
+const shq = s => "'" + String(s).replace(/'/g, "'\\''") + "'";
+async function evRequest(method, path, body) {
+  if (!HOME) throw { code: "ev_exec", message: "home folder unknown" };
+  if (!/^\/[A-Za-z0-9_\-/:?=&.]*$/.test(path)) throw { code: "ev_exec", message: "bad path" };
+  const parts = ["/usr/bin/curl", "-sS", "-m", "25", "-K", shq(confPath()), "-X", method, "-H", shq("Content-Type: application/json"), "-w", shq("\n__HTTP__%{http_code}")];
+  if (body) parts.push("--data-raw", shq(JSON.stringify(body)));
+  parts.push(shq("https://api.everhour.com" + path));
+  let r;
+  try { r = await desktop.childProcess.exec(parts.join(" "), { timeout: 30000 }); }
+  catch (e) {
+    const msg = String((e && e.message) || e);
+    data.ev.last = { at: Date.now(), path, result: msg.slice(0, 120) };
+    throw { code: msg.startsWith("EPERM") ? "ev_perm" : "ev_exec", message: msg.slice(0, 120) };
+  }
+  const out = (r && r.stdout) || ""; const i = out.lastIndexOf("\n__HTTP__");
+  if (i < 0) { data.ev.last = { at: Date.now(), path, result: "no reply: " + ((r && r.stderr) || "").slice(0, 100) }; throw { code: "ev_exec", message: ((r && r.stderr) || "no reply").slice(0, 120) }; }
+  const status = Number(out.slice(i + 9).trim()); const text = out.slice(0, i);
+  data.ev.last = { at: Date.now(), path, result: "HTTP " + status };
+  if (status === 401 || status === 403) throw { code: "ev_auth", message: String(status) };
+  if (status === 0) throw { code: "ev_exec", message: ((r && r.stderr) || "network error").slice(0, 120) };
+  if (status < 200 || status >= 300) throw { code: "ev_http", message: String(status) };
+  try { return text ? JSON.parse(text) : {}; } catch (e) { return {}; }
+}
+async function evApiMe() {
+  if (data.ev.me) return data.ev.me;
+  const me = await evRequest("GET", "/users/me");
+  data.ev.me = Number(me && me.id) || null; data.ev.who = (me && me.name) || "";
+  if (!data.ev.me) throw { code: "ev_http", message: "no user id" };
+  return data.ev.me;
+}
+async function readPerm() { try { data.ev.perm = await desktop.permissions.state("full-access"); } catch (e) { data.ev.perm = "error"; } return data.ev.perm; }
+async function ensureFullAccess() {
+  if ((await readPerm()) === "granted") return true;
+  try { const p = await desktop.permissions.request(["full-access"]); data.ev.perm = p["full-access"]; } catch (e) { data.ev.perm = "error: " + String(e.message || e).slice(0, 40); }
+  return data.ev.perm === "granted";
+}
+async function ensureHome() { if (!HOME) { try { HOME = await desktop.os.homedir(); } catch (e) { HOME = null; } } return HOME; }
+async function connectEverhour(key) {
+  key = String(key || "").trim();
+  if (!/^[A-Za-z0-9_-]{10,200}$/.test(key)) { toast("That doesn't look like an Everhour API key. Copy it from Everhour → Settings → Profile."); return false; }
+  try {
+    if (!(await ensureFullAccess())) { data.ev.err = { code: "ev_perm" }; toast(errText(S_EV, data.ev.err)); renderTimer(); return false; }
+    if (!(await ensureHome())) throw { code: "ev_exec", message: "couldn't find your home folder" };
+    await desktop.fs.mkdir(HOME + "/.week-planner", { recursive: true });
+    await desktop.fs.writeFile(confPath(), `header = "X-Api-Key: ${key}"\n`, "utf8");
+    await desktop.childProcess.exec(`/bin/chmod 700 ${shq(HOME + "/.week-planner")} && /bin/chmod 600 ${shq(confPath())}`, { timeout: 10000 });
+    data.ev.keySaved = true; data.ev.me = null;
+    await evApiMe();
+    data.ev.mode = "api"; data.ev.err = null;
+    toast("Everhour connected" + (data.ev.who ? " as " + data.ev.who : "") + ".");
+    await evRefreshAll();
+    return true;
+  } catch (e) { data.ev.err = e; toast(errText(S_EV, e)); renderTimer(); return false; }
+}
+async function forgetEverhour() {
+  try { await desktop.shell.trashItem(confPath()); } catch (e) {}
+  Object.assign(data.ev, { mode: "connect", timer: null, me: null, who: "", records: [], err: null, keySaved: false });
+  renderAll(); updateDesktopTimer();
+}
+async function evCurrent() {
+  if (data.ev.mode !== "api") return;
+  try { setTimer(await evRequest("GET", "/timers/current"), Date.now()); data.ev.err = null; }
+  catch (e) { data.ev.err = e; data.ev.loaded = true; }
+  updateDesktopTimer(); bgRender();
+}
+// One shape for Everhour time entries from any route. Keeps task status and, when Everhour sends it, each entry's history (for time slots).
+function mapRecord(r) {
+  const t = r && r.task && typeof r.task === "object" ? r.task : {};
+  const hist = Array.isArray(r.history) ? r.history.filter(x => x && x.createdAt).map(x => ({ a: String(x.action || ""), t: Number(x.time) || 0, p: Number(x.previousTime) || 0, at: String(x.createdAt) }))
+    : (Array.isArray(r.hist) ? r.hist : null);
+  const status = t.status || (t.completed === true ? "completed" : t.completed === false ? "open" : (r.status || null));
+  return { date: r.date, sec: Number(r.time != null ? r.time : r.sec) || 0, id: String(t.id || (typeof r.id === "string" ? r.id : "") || ""), name: String(t.name || r.name || "Task"),
+    projects: Array.isArray(t.projects) ? t.projects.map(String) : (Array.isArray(r.projects) ? r.projects.map(String) : []), status: status ? String(status) : null, hist };
+}
+async function evRecords() {
+  if (data.ev.mode !== "api") return;
+  try {
+    const me = await evApiMe();
+    const list = await evRequest("GET", `/users/${me}/time?from=${evFrom()}&to=${evTo()}&limit=5000`);
+    data.ev.records = (Array.isArray(list) ? list : []).filter(r => r && r.task && r.date).map(mapRecord);
+    data.ev.recordsAt = Date.now(); data.ev.recordsFrom = "this Mac";
+    shareRecords();
+  } catch (e) { data.ev.err = e; }
+  bgRender();
+}
+async function evRefreshAll() { await Promise.all([evCurrent(), evRecords()]); autoLoadTracked(true); }
+
+// Shares the last week's time entries (task names and durations only) with your own saved data,
+// so the planner inside Claude shows the same "timed" tasks the Mac app sees.
+let lastShared = "";
+async function shareRecords() {
+  if (!cacheRef) return;
+  const payload = JSON.stringify(data.ev.records);
+  if (payload === lastShared) return; lastShared = payload;
+  try { await cacheRef.set({ at: data.ev.recordsAt, records: data.ev.records.slice(0, 1000) }); } catch (e) {}
+}
+
+/* ---------- Everhour, inside Claude (local connector) ---------- */
+function onHostTimer(ev) {
+  if (ev.type !== "data" && data.ev.appHostTry && ev.error && ["server_not_connected", "not_granted", "capability_disabled"].includes(ev.error.code)) {
+    // The local connector isn't reachable from the installed app: fall back to the direct connection (if allowed).
+    data.ev.appHostTry = false; data.ev.mode = "connect"; data.ev.loaded = true; data.ev.err = null; data.ev.hostFailed = true;
+    renderAll(); return;
+  }
+  const before = JSON.stringify([data.ev.timer && data.ev.timer.task && data.ev.timer.task.id, data.ev.timer && data.ev.timer.startedAt, !!data.ev.err, data.ev.loaded]);
+  if (ev.type === "data") { data.ev.appHostTry = false; data.ev.err = null; setTimer(ev.result.payload || {}, (ev.result.cache && ev.result.cache.storedAt) || Date.now()); }
+  else { data.ev.err = ev.error; data.ev.timer = null; data.ev.loaded = true; }
+  const after = JSON.stringify([data.ev.timer && data.ev.timer.task && data.ev.timer.task.id, data.ev.timer && data.ev.timer.startedAt, !!data.ev.err, data.ev.loaded]);
+  updateDesktopTimer();
+  if (before !== after) bgRender(); else renderTimer();
+}
+// Your time entries through the local Everhour connector (extension 1.1+: everhour_get_task with entries_from/entries_to)
+let lastRecSig = "";
+function onHostRecords(ev) {
+  if (ev.type !== "data") { if (!data.ev.hostList) data.ev.hostListErr = ev.error; renderTimer(); return; }
+  const p = ev.result.payload || {};
+  let sig = ""; try { sig = JSON.stringify(p); } catch (e) {}
+  if (sig && sig === lastRecSig && data.ev.hostList) return; lastRecSig = sig;
+  const list = Array.isArray(p.entries) ? p.entries : (Array.isArray(p) ? p : []);
+  data.ev.records = list.filter(r => r && r.task && r.date).map(mapRecord);
+  data.ev.recordsAt = (ev.result.cache && ev.result.cache.storedAt) || Date.now(); data.ev.recordsFrom = "local connector";
+  data.ev.hostList = true; data.ev.hostListErr = null;
+  bgRender();
+}
+function canAddTime() { return data.ev.mode === "api" || (data.ev.mode === "host" && !!data.ev.hostList); }
+function setTimer(p, at) {
+  data.ev.loaded = true; data.ev.fetchedAt = at;
+  data.ev.timer = (p && p.status === "active") ? p : null;
+  const t = data.ev.timer; const gid = timerTaskGid();
+  if (gid) logTimed(nowKey(), gid, t.task && t.task.name);
+  trackSegments(at);
+}
+// Everhour times like "2026-11-25 10:26:04" are UTC.
+function parseEvTime(s) {
+  const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(?::\d{2})?)/.exec(String(s || ""));
+  if (!m) return null; const d = new Date(m[1] + "T" + m[2] + (m[2].length === 5 ? ":00" : "") + "Z"); return isNaN(d) ? null : d;
+}
+// Records when each timer runs (start from Everhour, stop when the planner sees it end), so tracked time lands in the right slot.
+let lastSeenSaved = 0;
+function trackSegments(at) {
+  const t = data.ev.timer, gid = timerTaskGid(), now = Date.now();
+  let start = null;
+  if (t) { const d = parseEvTime(t.startedAt); start = d ? d.getTime() : at - (Number(t.duration) || 0) * 1000; }
+  const prev = state.running && state.running.gid ? state.running : null;
+  const same = !!(prev && t && gid && prev.gid === gid && Math.abs(prev.s - start) < 120000);
+  if (prev && !same) {
+    const seen = prev.seen || prev.s;
+    let end = (t && start > prev.s) ? Math.min(start, now) : (now - seen < 150000 ? now : seen);
+    if (end - prev.s > 30000) {
+      const day = keyOfDate(new Date(prev.s));
+      const list = (state.segs[day] || []).filter(x => !(x.gid === prev.gid && Math.abs(x.s - prev.s) < 120000));
+      list.push({ gid: prev.gid, name: prev.name || null, s: prev.s, e: end });
+      state.segs[day] = list.slice(-80);
+    }
+    state.running = null; scheduleSave();
+  }
+  if (t && gid && start) {
+    if (!same) { state.running = { gid, name: (t.task && t.task.name) || null, s: start, seen: now }; lastSeenSaved = now; scheduleSave(); }
+    else { state.running.seen = now; if (now - lastSeenSaved > 300000) { lastSeenSaved = now; scheduleSave(); } }
+  }
+}
+function timerTaskGid() {
+  const t = data.ev.timer; if (!t) return null;
+  const id = String((t.task && (t.task.id || t.task)) || "");
+  return id.startsWith("as:") ? id.slice(3) : null;
+}
+function timerElapsed() { const t = data.ev.timer; if (!t) return 0; return (Number(t.duration) || 0) + (Date.now() - data.ev.fetchedAt) / 1000; }
+function evUsable() { return data.ev.mode === "api" || (data.ev.mode === "host" && !!mcp && data.ev.loaded && !(data.ev.err && ["server_not_connected", "not_in_manifest", "blocked_by_policy", "not_granted", "capability_disabled"].includes(data.ev.err.code))); }
+
+async function startTimer(gid, name) {
+  if (!isGid(gid) || timerTaskGid() === gid || busyKeys.has("as:" + gid)) return;
+  // Show it running straight away, so a second click can't stop and restart it.
+  const prevTimer = data.ev.timer, prevAt = data.ev.fetchedAt;
+  data.ev.timer = { status: "active", duration: 0, startedAt: new Date().toISOString().slice(0, 19).replace("T", " "), task: { id: "as:" + gid, name } };
+  data.ev.fetchedAt = Date.now();
+  busyKeys.add("as:" + gid); renderAll();
+  try {
+    if (data.ev.mode === "api") await evRequest("POST", "/timers", { task: "as:" + gid, userDate: nowKey() });
+    else await mcp.callTool(S_EV, "everhour_start_timer", { task: "as:" + gid });
+    logTimed(nowKey(), gid, name);
+    tryTray();
+  } catch (e) {
+    // The Claude app asks you to Allow each start, and the request can come back before you've answered.
+    // So don't call it an error: keep checking Everhour until the timer shows up (or you've clearly said no).
+    data.ev.timer = prevTimer; data.ev.fetchedAt = prevAt;
+    toast("Waiting for Everhour…", 6000);
+    renderAll();
+    const ok = await waitForTimer(() => timerTaskGid() === gid);
+    if (ok) { logTimed(nowKey(), gid, name); tryTray(); toast("Timer started: " + name); }
+    else toast("The timer didn't start (not allowed, or Everhour didn't answer). " + errText(S_EV, e) + (e && e.code ? " [" + e.code + "]" : ""));
+    busyKeys.delete("as:" + gid); renderAll(); return;
+  }
+  busyKeys.delete("as:" + gid);
+  await readTimerNow();
+  renderAll();
+}
+// Check Everhour every 2 s for up to 2 minutes until the condition is true.
+async function waitForTimer(cond, ms = 120000) {
+  const until = Date.now() + ms;
+  while (Date.now() < until) {
+    await new Promise(r => setTimeout(r, 2000));
+    const ok = await readTimerNow();
+    if (!ok && mcp && data.ev.mode !== "api") await mcp.invalidate(S_EV, "everhour_get_current_timer").catch(() => {});
+    if (cond()) { renderAll(); return true; }
+  }
+  return false;
+}
+// Fresh read of the running timer, bypassing any cached result. Returns true if Everhour answered.
+async function readTimerNow() {
+  try {
+    if (data.ev.mode === "api") { setTimer(await evRequest("GET", "/timers/current"), Date.now()); return true; }
+    if (!mcp) return false;
+    const r = await mcp.callTool(S_EV, "everhour_get_current_timer", {}, { cache: { staleTime: 0, gcTime: 600000, refresh: true } });
+    setTimer(r.payload || {}, Date.now()); return true;
+  } catch (e) { return false; }
+}
+async function stopTimer() {
+  const gid = timerTaskGid();
+  try {
+    if (data.ev.mode === "api") await evRequest("DELETE", "/timers/current");
+    else await mcp.callTool(S_EV, "everhour_stop_timer", {});
+  } catch (e) {
+    await readTimerNow();
+    if (data.ev.timer) {
+      toast("Waiting for Everhour…", 6000);
+      const ok = await waitForTimer(() => !data.ev.timer || timerTaskGid() !== gid);
+      if (!ok) { toast("The timer didn't stop (not allowed, or Everhour didn't answer). " + errText(S_EV, e) + (e && e.code ? " [" + e.code + "]" : "")); renderAll(); return; }
+    }
+  }
+  await readTimerNow();
+  if (data.ev.mode === "api") evRecords(); else if (mcp) mcp.invalidate(S_EV, "everhour_get_task").catch(() => {});
+  if (gid) loadTracked([gid], true);
+  renderAll();
+}
+async function addTime(gid, date, secs) {
+  if (!isGid(gid) || !isDate(date) || !(secs > 0)) return false;
+  if (data.ev.mode === "host") {
+    try {
+      // Extension 1.1+: everhour_start_timer with add_seconds + date adds time instead of starting a timer.
+      // Only offered once the 1.1 list call has worked, so an older extension never gets this call.
+      await mcp.callTool(S_EV, "everhour_start_timer", { task: "as:" + gid, date, add_seconds: Math.round(secs) });
+      toast(`Added ${fmtDur(secs)} on ${shortDate(date)}.`);
+      logTimed(date, gid, null);
+      await mcp.invalidate(S_EV, "everhour_get_task").catch(() => {});
+      loadTracked([gid], true);
+      return true;
+    } catch (e) { toast(errText(S_EV, e)); return false; }
+  }
+  try {
+    const me = await evApiMe();
+    const existing = await evRequest("GET", `/users/${me}/time?from=${date}&to=${date}&limit=2000`);
+    const prev = (Array.isArray(existing) ? existing : []).filter(r => r && r.task && r.task.id === "as:" + gid).reduce((a, r) => a + (Number(r.time) || 0), 0);
+    // Everhour keeps one entry per task, person and date: posting replaces it, so send the new total.
+    await evRequest("POST", "/time", { task: "as:" + gid, date, user: me, time: Math.round(prev + secs) });
+    toast(`Added ${fmtDur(secs)} on ${shortDate(date)}.`);
+    logTimed(date, gid, null);
+    evRecords(); loadTracked([gid], true);
+    return true;
+  } catch (e) { toast(errText(S_EV, e)); return false; }
+}
+const trackedInFlight = new Set();
+async function loadTracked(gids, fresh) {
+  if (!evUsable()) return;
+  const now = Date.now();
+  const queue = [...new Set(gids)].filter(g => isGid(g) && !trackedInFlight.has(g) && (fresh || !data.ev.tracked[g] || now - (data.ev.tracked[g].at || 0) > 600000));
+  let n = 0;
+  const run = async () => {
+    while (queue.length) {
+      const g = queue.shift(); trackedInFlight.add(g);
+      try {
+        let p;
+        if (data.ev.mode === "api") p = await evRequest("GET", `/tasks/as:${g}`);
+        else p = (await mcp.callTool(S_EV, "everhour_get_task", { task: "as:" + g }, { cache: fresh ? { staleTime: 0, gcTime: 86400000, refresh: true } : { staleTime: 600000, gcTime: 86400000 } })).payload || {};
+        const estSec = p.estimate && (typeof p.estimate === "object" ? Number(p.estimate.total) : Number(p.estimate));
+        data.ev.tracked[g] = { sec: (p.time && Number(p.time.total)) || 0, estMin: estSec > 0 ? estSec / 60 : null, status: p.status || (p.completed === true ? "completed" : null), name: p.name || null, at: Date.now() };
+      } catch (e) {
+        data.ev.tracked[g] = { err: e.code, at: Date.now() };
+        if (["server_not_connected", "cancelled", "ev_auth", "ev_exec", "ev_perm", "approval_required"].includes(e.code)) queue.length = 0;
+      }
+      trackedInFlight.delete(g); n++;
+    }
+  };
+  await Promise.all([run(), run(), run()]);
+  if (n) bgRender();
+}
+function timedGids() { const out = []; for (const day of DAYS.concat(addDays(DAYS[0], -1))) for (const g of timedOn(day).keys()) out.push(g); return out; }
+function autoLoadTracked(fresh) { if (evUsable()) loadTracked(timedGids().concat(data.asana.items.map(t => t.gid), plannedGids()), fresh); }
+function logTimed(day, gid, name) {
+  if (!isDate(day) || !isGid(gid)) return;
+  const d = state.timed[day] || {};
+  if (d[gid] && (d[gid].name || !name)) return;
+  d[gid] = { name: name || (d[gid] && d[gid].name) || null };
+  state.timed[day] = d; scheduleSave();
+}
+
+/* ---------- desktop (Mac app) ---------- */
+let trayOn = false, installState = null;
+async function setupDesktop(cl) {
+  try { desktop = await cl.use("desktop"); } catch (e) { desktop = null; }
+  inApp = !!(desktop && desktop.window && desktop.permissions);
+  const btn = document.getElementById("installBtn");
+  if (!inApp && desktop && desktop.install) { try { installState = await desktop.install.state(); } catch (e) { installState = "unavailable"; } }
+  if (!inApp && desktop && desktop.install) {
+    try { if (installState === "available") { btn.hidden = false; btn.onclick = () => desktop.install.request().then(r => { if (r === "installed") btn.hidden = true; }).catch(() => {}); } } catch (e) {}
+  }
+  if (!inApp) { data.ev.mode = "host"; return; }
+  try { desktop.app.dock.setIcon(drawIcon()).catch(() => {}); } catch (e) {}
+  try { if ((await desktop.permissions.state("menu-bar")) === "granted") trayOn = true; } catch (e) {}
+  data.ev.mode = "connect"; data.ev.loaded = true;
+  if ((await readPerm()) === "granted" && await ensureHome()) {
+    try { data.ev.keySaved = await desktop.fs.exists(confPath()); } catch (e) { data.ev.keySaved = null; }
+    if (data.ev.keySaved) { data.ev.mode = "api"; data.ev.loaded = false; evRefreshAll(); }
+  }
+  // Without a direct connection, try Claude's local Everhour connector from the installed app too.
+  if (data.ev.mode !== "api") { data.ev.mode = "host"; data.ev.loaded = false; data.ev.appHostTry = true; }
+}
+function tryTray() { if (inApp && !trayOn) { trayOn = true; lastTrayTitle = ""; updateDesktopTimer(); } }
+let lastTrayTitle = "";
+function updateDesktopTimer() {
+  if (!inApp) return;
+  const t = data.ev.timer;
+  try { desktop.app.dock.setBadge(t ? "●" : "").catch(() => {}); } catch (e) {}
+  if (!trayOn) return;
+  const title = t ? "⏱ " + fmtClock(timerElapsed()).slice(0, -3) : "⏱";
+  if (title === lastTrayTitle) return; lastTrayTitle = title;
+  const name = t && t.task && t.task.name ? String(t.task.name).slice(0, 60) : "No timer running";
+  const menu = [{ label: name, enabled: false }];
+  if (t) menu.push({ label: "Stop timer", click: () => stopTimer() });
+  menu.push({ type: "separator" }, { label: "Open planner", click: () => desktop.window.show().catch(() => {}) });
+  desktop.tray.set({ icon: drawTrayIcon(), title, toolTip: name, menu }).catch(() => { trayOn = false; });
+}
+function drawIcon() {
+  const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); if (!x) return "";
+  x.fillStyle = "#2a4fb8"; x.beginPath(); if (x.roundRect) x.roundRect(16, 16, 224, 224, 52); else x.rect(16, 16, 224, 224); x.fill();
+  x.fillStyle = "#ffffff"; const cols = 5, w = 26, gap = 10, left = 128 - (cols * w + (cols - 1) * gap) / 2;
+  const hts = [96, 140, 70, 120, 84];
+  for (let i = 0; i < cols; i++) { x.globalAlpha = i === 0 ? 1 : 0.72; x.fillRect(left + i * (w + gap), 192 - hts[i], w, hts[i]); }
+  x.globalAlpha = 1; x.fillRect(left, 200, cols * w + (cols - 1) * gap, 10);
+  return c.toDataURL("image/png");
+}
+function drawTrayIcon() {
+  const c = document.createElement("canvas"); c.width = c.height = 36; const x = c.getContext("2d"); if (!x) return "";
+  x.strokeStyle = "#000"; x.lineWidth = 3.5; x.beginPath(); x.arc(18, 20, 12, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = "#000"; x.fillRect(15, 3, 6, 4); x.beginPath(); x.moveTo(18, 20); x.lineTo(18, 12); x.stroke();
+  return c.toDataURL("image/png");
+}
+
+/* ---------- derived ---------- */
+// Everything timed on a day: Everhour entries, the running timer, and tasks you started from this page.
+function timedOn(day) {
+  const m = new Map();
+  const add = (gid, name, sec) => { const e = m.get(gid) || { gid, name: null, sec: 0 }; if (name && !e.name) e.name = name; e.sec += sec || 0; m.set(gid, e); };
+  for (const r of data.ev.records) if (r.date === day && r.id.startsWith("as:")) add(r.id.slice(3), r.name, r.sec);
+  for (const [gid, v] of Object.entries(state.timed[day] || {})) add(gid, v && v.name, 0);
+  if (day === nowKey()) { const g = timerTaskGid(); if (g) add(g, data.ev.timer.task && data.ev.timer.task.name, timerElapsed()); }
+  return m;
+}
+// Completed? Asana and Everhour share task ids (as:<gid>), so the planner checks both.
+function isCompleted(gid) {
+  if (!gid) return false;
+  if (pendingDone.has("as:" + gid) || state.done.some(d => d.key === "as:" + gid)) return true;
+  if (data.asana.items.some(t => t.gid === gid)) return false;
+  const tr = data.ev.tracked[gid]; if (tr && tr.status) return /complet|closed/i.test(tr.status);
+  const r = data.ev.records.find(x => x.id === "as:" + gid && x.status); return !!(r && /complet|closed/i.test(r.status));
+}
+function projectNames() { const m = new Map(); for (const t of data.asana.items) for (const p of (t.projects || [])) if (p.name) m.set(p.gid, p.name); return m; }
+// Your open Asana tasks and unread email, plus Asana tasks timed this week that aren't in your open list (someone else's, or completed)
+function allItems() {
+  const em = data.email.items.concat(data.slack.items).filter(e => !state.emailDone[e.threadId]);
+  const asana = data.asana.items.filter(t => !pendingDone.has(t.key));
+  const known = new Set(asana.map(t => t.gid));
+  const pn = projectNames();
+  const extra = new Map();
+  for (const day of DAYS.concat(addDays(DAYS[0], -1))) for (const t of timedOn(day).values()) {
+    if (known.has(t.gid) || extra.has(t.gid)) continue;
+    const rec = data.ev.records.find(r => r.id === "as:" + t.gid);
+    const pj = rec && rec.projects.map(p => pn.get(String(p).replace(/^as:/, ""))).find(Boolean);
+    const done = isCompleted(t.gid);
+    const orig = data.asana.items.find(x => x.gid === t.gid) || state.done.find(d => d.key === "as:" + t.gid);
+    extra.set(t.gid, { key: "as:" + t.gid, type: "asana", gid: t.gid, name: t.name || (orig && orig.name) || (data.ev.tracked[t.gid] && data.ev.tracked[t.gid].name) || "Asana task",
+      project: pj || (orig && (orig.project || orig.sub)) || (done ? "Asana" : "Not in your open tasks"), due: null, est: null, link: `https://app.asana.com/0/0/${t.gid}/f`, extra: true, completed: done });
+  }
+  return asana.concat([...extra.values()], em);
+}
+// Time slots on a day: from Everhour's entry history (if it sends one), from timers the planner saw, and the running timer.
+function segmentsOn(day) {
+  const out = [], fromHistory = new Set();
+  for (const r of data.ev.records) {
+    if (r.date !== day || !r.hist || !r.id.startsWith("as:")) continue;
+    for (const x of r.hist) {
+      if (!/timer/i.test(x.a || "")) continue;   // ADD and EDIT are typed-in changes, with no real time of day
+      const end = parseEvTime(x.at), d = x.t;    // "time" is what this timer added; createdAt is when it stopped
+      if (!end || d < 30) continue;
+      out.push({ gid: r.id.slice(3), name: r.name, s: end.getTime() - d * 1000, e: end.getTime() }); fromHistory.add(r.id.slice(3));
+    }
+  }
+  for (const sg of (state.segs[day] || [])) if (sg && isGid(sg.gid) && !fromHistory.has(sg.gid)) out.push({ gid: sg.gid, name: sg.name, s: Number(sg.s), e: Number(sg.e) });
+  if (day === nowKey() && data.ev.timer) {
+    const g = timerTaskGid();
+    if (g) out.push({ gid: g, name: data.ev.timer.task && data.ev.timer.task.name, s: (state.running && state.running.gid === g) ? state.running.s : Date.now() - timerElapsed() * 1000, e: null, live: true });
+  }
+  const sorted = out.filter(x => x.s && (x.live || x.e > x.s)).sort((a, b) => a.s - b.s);
+  // Join blocks of the same task that follow each other within 3 minutes (a stop and restart).
+  const merged = [];
+  for (const x of sorted) {
+    const p = merged[merged.length - 1];
+    if (p && p.gid === x.gid && !p.live && x.s - p.e < 180000 && x.s >= p.s) { p.e = x.live ? null : Math.max(p.e, x.e); p.live = !!x.live; }
+    else merged.push(Object.assign({}, x));
+  }
+  return merged;
+}
+const hhmm = ms => new Date(ms).toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
+const metaOf = k => state.meta[k] || {};
+function effDue(it) { return metaOf(it.key).due || it.due || null; }
+function plannedDay(it) { const p = state.plan[it.key]; return p && p.day >= nowKey() || (p && DAYS.includes(p.day)) ? p.day : null; }
+function carriedFrom(it) { const p = state.plan[it.key]; return p && p.day < nowKey() && !DAYS.includes(p.day) ? p.day : null; }
+function dueClass(k) { if (!k) return ""; const t = nowKey(); if (k < t) return "over"; if (k <= PLAN_DAYS[1]) return "soon"; return ""; }
+function plannedGids() { return Object.keys(state.plan).filter(k => k.startsWith("as:")).map(k => k.slice(3)).concat(Object.keys(state.timed[nowKey()] || {})); }
+function todaySec(it) { if (it.type !== "asana") return 0; const t = timedOn(nowKey()).get(it.gid); return t ? t.sec : 0; }
+function timedToday(it) { return it.type === "asana" && timedOn(nowKey()).has(it.gid); }
+function hasTracked(it) { if (it.type !== "asana") return false; const t = data.ev.tracked[it.gid]; return (t && t.sec > 0) || data.ev.records.some(r => r.id === "as:" + it.gid && r.sec > 0) || timedToday(it); }
+function reconcileDone(storedAt) {
+  const open = new Set(data.asana.items.map(t => t.key));
+  const before = state.done.length;
+  state.done = state.done.filter(d => !(d.type === "asana" && open.has(d.key) && !busyKeys.has(d.key) && storedAt > (d.at || 0) + 5000));
+  if (state.done.length !== before && stateLoaded) scheduleSave();
+}
+
+/* ---------- actions ---------- */
+function setPlan(key, day, beforeKey) {
+  if (!day) { delete state.plan[key]; scheduleSave(); renderAll(); return; }
+  const cur = state.plan[key] || {};
+  const inDay = Object.entries(state.plan).filter(([k, p]) => p.day === day && k !== key).sort((a, b) => (a[1].order || 0) - (b[1].order || 0)).map(([k]) => k);
+  let idx = beforeKey ? inDay.indexOf(beforeKey) : -1; if (idx < 0) idx = inDay.length;
+  inDay.splice(idx, 0, key);
+  state.plan[key] = { day, time: cur.day === day ? (cur.time || "") : "", order: 0 };
+  if (Number(cur.dur) >= 30) state.plan[key].dur = Number(cur.dur);
+  inDay.forEach((k, i) => { state.plan[k].order = i; });
+  scheduleSave(); renderAll();
+}
+function setMeta(key, field, value) {
+  const m = Object.assign({}, state.meta[key] || {});
+  if (value === "" || value == null || value === 0) delete m[field]; else m[field] = value;
+  if (Object.keys(m).length) state.meta[key] = m; else delete state.meta[key];
+  scheduleSave(); renderAll();
+}
+function pushDone(entry) { state.done = [entry].concat(state.done.filter(d => d.key !== entry.key)).slice(0, 20); }
+async function complete(it) {
+  const entry = { key: it.key, type: it.type, gid: it.gid || null, threadId: it.threadId || null, name: it.name, sub: it.type === "asana" ? it.project : it.sender, link: it.link || null, at: Date.now() };
+  if (isMsg(it)) { state.emailDone[it.threadId] = true; pushDone(entry); scheduleSave(); closeModal(); renderAll(); return; }
+  if (!mcp) { toast("Asana isn't available in this view."); renderAll(); return; }
+  pendingDone.add(it.key); busyKeys.add(it.key); pushDone(entry); scheduleSave(); closeModal(); renderAll();
+  try {
+    const r = await mcp.callTool(S_ASANA, "update_tasks", { tasks: [{ task: it.gid, completed: true }] });
+    const p = r.payload || {};
+    if (p.failed && p.failed.length) throw { code: "tool_error", message: "Asana couldn't complete the task." };
+    busyKeys.delete(it.key);
+    if (it.gid && data.ev.tracked[it.gid]) data.ev.tracked[it.gid].status = "completed";
+    await mcp.invalidate(S_ASANA, "search_tasks").catch(() => {});
+    pendingDone.delete(it.key);
+    renderAll();
+  } catch (e) {
+    busyKeys.delete(it.key); pendingDone.delete(it.key);
+    if (e.code === "server_unavailable" || e.code === "upstream_error") { toast("Asana didn't confirm. Refreshing to check whether it was completed."); entry.at = 0; mcp.invalidate(S_ASANA, "search_tasks").catch(() => {}); }
+    else { state.done = state.done.filter(d => d.key !== it.key); toast(errText(S_ASANA, e)); }
+    scheduleSave(); renderAll();
+  }
+}
+async function reopen(d) {
+  if (d.type === "email" || d.type === "slack") { delete state.emailDone[d.threadId]; state.done = state.done.filter(x => x.key !== d.key); scheduleSave(); renderAll(); return; }
+  if (!mcp) { toast("Asana isn't available in this view."); return; }
+  busyKeys.add(d.key); renderDone();
+  try {
+    const r = await mcp.callTool(S_ASANA, "update_tasks", { tasks: [{ task: d.gid, completed: false }] });
+    const p = r.payload || {};
+    if (p.failed && p.failed.length) throw { code: "tool_error", message: "Asana couldn't reopen the task." };
+    state.done = state.done.filter(x => x.key !== d.key);
+    if (d.gid) { if (data.ev.tracked[d.gid]) data.ev.tracked[d.gid].status = "open"; for (const r of data.ev.records) if (r.id === "as:" + d.gid) r.status = "open"; }
+    scheduleSave();
+    await mcp.invalidate(S_ASANA, "search_tasks").catch(() => {});
+    toast("Reopened in Asana: " + d.name);
+  } catch (e) { toast(errText(S_ASANA, e)); }
+  busyKeys.delete(d.key); renderAll();
+}
+
+function reopenItem(it) { const d = state.done.find(x => x.key === it.key) || { key: it.key, type: "asana", gid: it.gid, name: it.name }; return reopen(d); }
+function toggleDone(it, checked) { if (checked) complete(it); else reopenItem(it); }
+
+/* ---------- drag & drop ---------- */
+let dragKey = null;
+// Pointer-based dragging (doesn't rely on the browser's drag-and-drop, which some app windows block).
+function makeDraggable(el, key) {
+  el.dataset.drag = key;
+  el.setAttribute("draggable", "false");
+  el.addEventListener("pointerdown", e => startPointerDrag(e, el, key));
+}
+let pd = null, swallowClick = false, dropHint = null;
+const dbgLines = [];
+function dbg(m) { dbgLines.push(new Date().toISOString().slice(17, 23) + " " + m); if (dbgLines.length > 14) dbgLines.shift(); const d = document.getElementById("dragdbg"); if (d && !d.hidden) d.textContent = dbgLines.join("\n"); }
+document.addEventListener("keydown", e => { if (e.ctrlKey && e.altKey && (e.key === "d" || e.code === "KeyD")) { let d = document.getElementById("dragdbg"); if (!d) { d = h("pre", { id: "dragdbg", style: "position:fixed;left:8px;bottom:8px;z-index:3000;background:#000c;color:#0f0;font:11px monospace;padding:6px;margin:0;max-width:520px;white-space:pre-wrap;pointer-events:none" }); document.body.append(d); } else d.hidden = !d.hidden; d.textContent = dbgLines.join("\n"); } });
+["pointerdown", "pointerup", "pointercancel", "lostpointercapture", "dragstart", "selectstart", "mousedown", "mouseup"].forEach(t => document.addEventListener(t, e => dbg(t + " " + (e.pointerType || "") + " " + (e.target && e.target.className || e.target.tagName) + " pd=" + !!pd + (pd ? " st=" + pd.started : "") + " def=" + e.defaultPrevented), true));
+window.addEventListener("blur", () => dbg("window blur pd=" + !!pd));
+window.addEventListener("error", e => dbg("ERROR " + e.message + " @" + e.lineno));
+window.addEventListener("unhandledrejection", e => dbg("REJECT " + (e.reason && (e.reason.message || e.reason.code))));
+function startPointerDrag(e, el, key) {
+  if (e.button !== 0 || pd) return;
+  if (e.target.closest("input, select, textarea, .tbtn, .lkbtn, .grip, a")) return;
+  const r = el.getBoundingClientRect();
+  dbg("startPointerDrag " + key);
+  pd = { key, el, x: e.clientX, y: e.clientY, offX: e.clientX - r.left, offY: e.clientY - r.top, w: r.width, h: r.height, started: false, fromCal: el.classList.contains("cc"),
+    touch: e.pointerType === "touch" || e.pointerType === "pen", armed: false };
+  // On a touch screen, press and hold a card to pick it up (a quick swipe still scrolls the page).
+  if (pd.touch) {
+    const me = pd;
+    me.hold = setTimeout(() => { if (pd === me) { me.armed = true; el.classList.add("lift"); try { navigator.vibrate && navigator.vibrate(15); } catch (x) {} } }, 380);
+  }
+}
+function beginDrag() {
+  pd.started = true; dragKey = pd.key;
+  const di = allItems().find(i => i.key === pd.key);
+  dragDur = di ? durOf(di) : SNAP;
+  dragGrab = pd.fromCal ? Math.max(0, Math.min(dragDur - 1, pd.offY / PX)) : 0;
+  const f = pd.el.cloneNode(true);
+  f.classList.add("drag-float"); f.removeAttribute("style");
+  Object.assign(f.style, { position: "fixed", left: "0", top: "0", width: Math.min(pd.w, 260) + "px", height: pd.fromCal ? Math.min(pd.h, 90) + "px" : "auto", pointerEvents: "none", zIndex: 1000 });
+  document.body.append(f); pd.float = f;
+  pd.el.classList.add("dragging");
+  document.body.classList.add("is-dragging");
+  try { window.getSelection().removeAllRanges(); } catch (x) {}
+}
+function clearHint() {
+  document.querySelectorAll(".grid-body .ghost").forEach(g => { g.hidden = true; });
+  document.querySelectorAll(".loose.over, #backlog.over, .drop-before").forEach(n => n.classList.remove("over", "drop-before"));
+  dropHint = null;
+}
+function findHint(x, y) {
+  const t = document.elementFromPoint(x, y);
+  if (!t) return null;
+  const body = t.closest(".grid-body");
+  if (body) {
+    const r = body.getBoundingClientRect();
+    const m = Math.max(gridLo, Math.min(gridHi - SNAP, Math.round((gridLo + (y - r.top) / PX - dragGrab) / SNAP) * SNAP));
+    return { kind: "time", el: body, day: body.dataset.day, m };
+  }
+  const loose = t.closest(".loose");
+  if (loose) {
+    const before = t.closest(".loose [data-drag]");
+    return { kind: "loose", el: loose, day: loose.dataset.day, before: before && before.dataset.drag !== pd.key && before.classList.contains("in-day") ? before : null };
+  }
+  const blSec = t.closest("#backlog") || t.closest("section");
+  const bl = blSec && (blSec.id === "backlog" ? blSec : blSec.querySelector("#backlog"));
+  if (bl && state.plan[pd.key]) return { kind: "unplan", el: bl };
+  return null;
+}
+function showHint(hint) {
+  clearHint(); dropHint = hint;
+  if (!hint) return;
+  if (hint.kind === "time") {
+    const g = hint.el.querySelector(".ghost"); if (!g) return;
+    g.hidden = false; g.style.top = (hint.m - gridLo) * PX + "px";
+    g.style.height = Math.max(13, dragDur * PX - 2) + "px"; g.textContent = fromMin(hint.m);
+  } else if (hint.kind === "loose") { hint.el.classList.add("over"); if (hint.before) hint.before.classList.add("drop-before"); }
+  else hint.el.classList.add("over");
+}
+function endDrag(apply) {
+  const p = pd; pd = null;
+  if (!p) return;
+  clearTimeout(p.hold); p.el.classList.remove("lift");
+  const hint = dropHint;
+  dbg("endDrag apply=" + apply + " started=" + p.started + " hint=" + (hint ? hint.kind + " " + (hint.day || "") + " " + (hint.m != null ? fromMin(hint.m) : "") : "none"));
+  clearHint();
+  if (p.float) p.float.remove();
+  p.el.classList.remove("dragging");
+  document.body.classList.remove("is-dragging");
+  dragKey = null; dragGrab = 0; pointerDown = false;
+  if (!p.started) return;
+  swallowClick = true; setTimeout(() => { swallowClick = false; }, 350);
+  if (!apply || !hint) { flushRender(); return; }
+  if (hint.kind === "time") { try { planAt(p.key, hint.day, fromMin(hint.m)); } catch (x) { dbg("planAt ERR " + x.message + " " + (x.stack || "").split("\n")[1]); } dbg("plan now " + JSON.stringify(state.plan[p.key]) + " cards=" + document.querySelectorAll(".cc-task").length + " DAYS=" + DAYS.join(",")); setTimeout(() => dbg("+1s plan " + JSON.stringify(state.plan[p.key]) + " cards=" + document.querySelectorAll(".cc-task").length), 1000); }
+  else if (hint.kind === "loose") { if (hint.before) { setPlan(p.key, hint.day, hint.before.dataset.drag); } else planAt(p.key, hint.day, ""); if (state.plan[p.key] && state.plan[p.key].time) { state.plan[p.key].time = ""; scheduleSave(); renderAll(); } }
+  else if (hint.kind === "unplan") setPlan(p.key, null);
+}
+// Scroll the page while dragging near the top or bottom edge, so the list and the timeline can both be reached.
+let lastPt = null, scrollRaf = 0;
+function edgeScroll() {
+  scrollRaf = 0;
+  if (!pd || !pd.started || !lastPt) return;
+  const edge = 70, y = lastPt.y, H = window.innerHeight;
+  const v = y < edge ? -Math.ceil((edge - y) / 4) : y > H - edge ? Math.ceil((y - (H - edge)) / 4) : 0;
+  if (v) { const before = window.scrollY; window.scrollBy(0, v); if (window.scrollY !== before) showHint(findHint(lastPt.x, lastPt.y)); }
+  scrollRaf = requestAnimationFrame(edgeScroll);
+}
+document.addEventListener("pointermove", e => {
+  if (pd && pd.started) { lastPt = { x: e.clientX, y: e.clientY }; if (!scrollRaf) scrollRaf = requestAnimationFrame(edgeScroll); }
+  if (!pd) return;
+  if (pd.touch && !pd.armed) { if (Math.hypot(e.clientX - pd.x, e.clientY - pd.y) > 8) { clearTimeout(pd.hold); pd = null; } return; }
+  if (!pd.started) { if (!pd.touch && Math.hypot(e.clientX - pd.x, e.clientY - pd.y) < 5) return; dbg("beginDrag"); try { beginDrag(); } catch (x) { dbg("beginDrag ERR " + x.message); throw x; } }
+  e.preventDefault();
+  pd.float.style.transform = `translate(${e.clientX - Math.min(pd.offX, 240)}px, ${e.clientY - (pd.fromCal ? Math.min(pd.offY, 80) : pd.offY)}px)`;
+  showHint(findHint(e.clientX, e.clientY));
+});
+document.addEventListener("pointerup", e => { if (pd) { if (pd.started) showHint(findHint(e.clientX, e.clientY)); endDrag(true); } });
+document.addEventListener("pointercancel", () => endDrag(false));
+// While a card is picked up by touch, stop the page from scrolling under your finger.
+document.addEventListener("touchmove", e => { if (pd && pd.armed) e.preventDefault(); if (meetSel && meetSel.started) e.preventDefault(); }, { passive: false });
+document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest("[data-drag]") && pd && pd.touch) e.preventDefault(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && pd) endDrag(false); });
+window.addEventListener("blur", () => endDrag(false));
+document.addEventListener("click", e => { if (swallowClick) { swallowClick = false; e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener("dragstart", e => { if (e.target.closest && e.target.closest("[data-drag]")) e.preventDefault(); }, true);
+
+/* ---------- day cards (compact) ---------- */
+function mini(it, kind, sec) {
+  const timing = it.type === "asana" && timerTaskGid() === it.gid;
+  const done = it.type === "asana" && isCompleted(it.gid);
+  const el = h("div", { class: "mini" + (timing ? " timing" : "") + (kind === "auto" ? " auto" : "") + (done ? " done" : ""), dataset: { key: it.key } });
+  makeDraggable(el, it.key); if (kind === "day") el.classList.add("in-day");
+  const chk = h("input", { type: "checkbox", class: "chk", checked: done, "aria-label": (done ? "Reopen: " : "Mark complete: ") + it.name, disabled: busyKeys.has(it.key) });
+  chk.addEventListener("change", () => toggleDone(it, chk.checked));
+  const imp = metaOf(it.key).imp || 0;
+  const sub = h("div", { class: "sub" });
+  if (imp) sub.append(h("span", { class: "idot i" + imp, title: ["", "Low", "Medium", "High"][imp] + " importance" }));
+  if (kind === "day" && state.plan[it.key].time) sub.append(h("span", { class: "mono", text: state.plan[it.key].time }));
+  sub.append(h("span", { text: it.type === "asana" ? it.project : (it.type === "slack" ? "Slack · " : "Email · ") + it.sender }));
+  const lt = linkTag(it); if (lt) sub.append(lt);
+  if (done) sub.append(h("span", { class: "pill done", text: "Completed" }));
+  if (timing) sub.append(h("span", { class: "live", dataset: { liveshort: "1" }, text: "● " + fmtClock(timerElapsed()).slice(0, -3) }));
+  else if (sec) sub.append(h("span", { class: "tt", text: fmtDur(sec) }));
+  el.append(chk, h("button", { class: "open", type: "button", onclick: () => openModal(it.key), text: it.name }), tinyTimer(it), sub);
+  return el;
+}
+// Small ▶ / ■ button for the timeline cards
+function tinyTimer(it) {
+  if (isMsg(it)) { const t = emailTaskOf(it); return t ? tinyTimer(t) : h("span"); }
+  if (it.type !== "asana" || !evUsable() || !isGid(it.gid) || (isCompleted(it.gid) && timerTaskGid() !== it.gid)) return h("span");
+  const on = timerTaskGid() === it.gid;
+  return h("button", { class: "tbtn" + (on ? " on" : ""), type: "button", draggable: "false", disabled: busyKeys.has(it.key),
+    title: on ? "Stop the timer" : "Start the timer on this task", "aria-label": (on ? "Stop timer: " : "Start timer: ") + it.name,
+    onclick: e => { e.stopPropagation(); on ? stopTimer() : startTimer(it.gid, it.name); }, text: on ? "■" : "▶" });
+}
+/* ---------- meetings linked to a task (e.g. a daily standup tracked on a recurring admin task) ---------- */
+const normName = n => String(n || "").trim().toLowerCase().replace(/\s+/g, " ");
+// Links point at a task *series* (its name + project), not one Asana copy, because Asana makes a new copy
+// of a repeating task each time you complete one. Each day uses that day's copy (or the current open one).
+const seriesOf = it => ({ n: normName(it.name), p: normName(it.project || ""), label: it.name });
+const NOPROJ = new Set(["", "no project"]);
+function toSeries(v) {
+  if (!v) return null;
+  if (typeof v === "string") { const it = allItems().find(i => i.key === v); return it ? seriesOf(it) : null; }   // links saved before this change
+  return v.n ? v : null;
+}
+const inSeries = (it, sr) => it && it.type === "asana" && normName(it.name) === sr.n;
+function resolveSeries(sr, day) {
+  if (!sr) return null;
+  let c = allItems().filter(i => inSeries(i, sr));
+  const sameProj = c.filter(i => !NOPROJ.has(normName(i.project)) && normName(i.project) === sr.p);
+  if (sameProj.length) c = sameProj.concat(c.filter(i => NOPROJ.has(normName(i.project))));
+  if (!c.length) return null;
+  const open = c.filter(i => !isCompleted(i.gid));
+  const onDay = list => list.find(i => i.due === day);
+  if (onDay(open)) return onDay(open);
+  if (day < nowKey() && onDay(c)) return onDay(c);
+  if (open.length) {
+    const before = open.filter(i => i.due && i.due <= day).sort((a, b) => b.due.localeCompare(a.due));
+    const after = open.filter(i => !i.due || i.due > day).sort((a, b) => (a.due || "9").localeCompare(b.due || "9"));
+    return before[0] || after[0];
+  }
+  return c[0];
+}
+function linkSeriesOf(e) { if (!e || e.allDay) return null; return toSeries(state.links.ids[e.id] || state.links.names[normName(e.name)]); }
+function linkKeyOf(e) { const it = resolveSeries(linkSeriesOf(e), e && e.day); return it ? it.key : null; }
+function setLink(e, sr, scope) {
+  delete state.links.ids[e.id];
+  if (scope === "all" || !sr) delete state.links.names[normName(e.name)];
+  if (sr) { const v = { n: sr.n, p: sr.p, label: sr.label || "" }; if (scope === "all") state.links.names[normName(e.name)] = v; else state.links.ids[e.id] = v; }
+  scheduleSave(); renderAll();
+}
+function meetingsLinkedTo(it) {
+  return Object.entries(state.links.names).filter(([, v]) => { const sr = toSeries(v); return sr && inSeries(it, sr); }).map(([n]) => n);
+}
+// Emails: which Asana task their time goes on.
+function emailSeries(it) { return isMsg(it) ? toSeries(state.links.emails[it.key]) : null; }
+function emailTaskOf(it, day) { const sr = emailSeries(it); if (!sr) return null; const p = state.plan[it.key]; return resolveSeries(sr, day || (p && p.day) || nowKey()); }
+function setEmailLink(it, sr) {
+  catMemo = new Map();
+  if (sr) state.links.emails[it.key] = { n: sr.n, p: sr.p, label: sr.label || "" }; else delete state.links.emails[it.key];
+  scheduleSave(); renderAll();
+}
+// "↳ Task" label for an email (or a meeting) whose time goes on a task
+function linkTag(it) {
+  if (!isMsg(it)) return null;
+  const sr = emailSeries(it); if (!sr) return null;
+  const t = emailTaskOf(it);
+  return h("span", { class: "lk", title: t ? "Time goes on " + t.name : "Waiting for the task to show up from Asana", text: "↳ " + (t ? t.name : (sr.label || sr.n) + " (waiting for Asana)") });
+}
+// One entry per task, with repeating tasks shown once; same-named tasks that aren't the same series get their due date.
+function taskChoices() {
+  const groups = new Map();
+  for (const t of allItems()) {
+    if (t.type !== "asana") continue;
+    const sr = seriesOf(t), k = sr.n + "|" + sr.p;
+    if (!groups.has(k)) groups.set(k, { sr, items: [] });
+    groups.get(k).items.push(t);
+  }
+  const nameCount = new Map();
+  for (const g of groups.values()) nameCount.set(g.sr.n, (nameCount.get(g.sr.n) || 0) + 1);
+  return [...groups.values()].map(g => {
+    const t = g.items[0], open = g.items.filter(i => !isCompleted(i.gid));
+    const repeats = g.items.length > 1;
+    const dueTxt = d => d ? "due " + dayLabel(d) : "no due date";
+    const extra = repeats ? "repeating" : (nameCount.get(g.sr.n) > 1 ? dueTxt(t.due) : "");
+    return { sr: Object.assign({ label: t.name }, g.sr), text: t.name + (t.project ? "  ·  " + t.project : "") + (extra ? "  ·  " + extra : ""), name: t.name, project: t.project || "" };
+  }).sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+}
+
+// A tracked block in its time slot
+function segMini(sg, it) {
+  const done = isCompleted(sg.gid);
+  const el = h("div", { class: "mini seg" + (sg.live ? " timing" : "") + (done ? " done" : ""), dataset: { key: it.key } });
+  const chk = h("input", { type: "checkbox", class: "chk", checked: done, "aria-label": (done ? "Reopen: " : "Mark complete: ") + it.name, disabled: busyKeys.has(it.key) });
+  chk.addEventListener("change", () => toggleDone(it, chk.checked));
+  const when = sg.live ? h("span", { class: "when" }, hhmm(sg.s) + "–now ", h("span", { class: "live", dataset: { liveshort: "1" }, text: "● " + fmtClock(timerElapsed()).slice(0, -3) }))
+    : h("span", { class: "when", text: `${hhmm(sg.s)}–${hhmm(sg.e)} · ${fmtDur((sg.e - sg.s) / 1000)}` });
+  const sub = h("div", { class: "sub" }, when, h("span", { text: it.project }), done ? h("span", { class: "pill done", text: "Completed" }) : null);
+  el.append(chk, h("button", { class: "open", type: "button", onclick: () => openModal(it.key), text: it.name }), (sg.live || timerTaskGid() !== sg.gid) ? tinyTimer(it) : h("span"), sub);
+  return el;
+}
+
+const toMin = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+const fromMin = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const DAY_START = 7 * 60, DAY_END = 17 * 60; // around your core hours, 07:30–16:00
+const PX = 1;                                  // pixels per minute: 30 px per half hour
+const SNAP = 30;                               // drops and resizing move in half hours
+const HEAD_H = 66;                             // day header height, so the time labels line up
+let gridLo = DAY_START, gridHi = DAY_END, alldayH = 0;
+
+// How long a scheduled task shows: your own length if you stretched it, else Asana's work hours, else Everhour's estimate, else 30 min.
+function durOf(it) {
+  const p = state.plan[it.key];
+  if (p && Number(p.dur) >= SNAP) return Number(p.dur);
+  if (it.est) return Math.max(SNAP, Math.round(it.est * 60 / SNAP) * SNAP);
+  const tr = it.gid && data.ev.tracked[it.gid];
+  if (tr && tr.estMin) return Math.max(SNAP, Math.round(tr.estMin / SNAP) * SNAP);
+  return SNAP;
+}
+function planAt(key, day, time) {
+  setPlan(key, day);
+  if (state.plan[key]) { state.plan[key].time = time || ""; scheduleSave(); renderAll(); }
+}
+
+// Google-Calendar-style layout: overlapping items share the width, side by side.
+function layout(entries) {
+  entries.sort((a, b) => a.s - b.s || (b.e - b.s) - (a.e - a.s));
+  let cluster = [], clusterEnd = -1;
+  const flush = () => {
+    const cols = [];
+    for (const en of cluster) {
+      let c = cols.findIndex(end => end <= en.s);
+      if (c < 0) { c = cols.length; cols.push(0); }
+      cols[c] = en.e; en.col = c;
+    }
+    for (const en of cluster) { en.ncol = cols.length; }
+    // let an item widen into free columns to its right
+    for (const en of cluster) {
+      let span = 1;
+      for (let c = en.col + 1; c < en.ncol; c++) {
+        if (cluster.some(o => o !== en && o.col === c && o.s < en.e && o.e > en.s)) break;
+        span++;
+      }
+      en.span = span;
+    }
+    cluster = []; clusterEnd = -1;
+  };
+  for (const en of entries) {
+    if (cluster.length && en.s >= clusterEnd) flush();
+    cluster.push(en); clusterEnd = Math.max(clusterEnd, en.e);
+  }
+  if (cluster.length) flush();
+  return entries;
+}
+
+function evCard(e) {
+  const nameEl = e.link ? h("a", { href: e.link, target: "_blank", rel: "noopener", text: e.name }) : h("span", { text: e.name });
+  return h("div", { class: "ev" + (e.rsvp === "declined" ? " declined" : "") },
+    h("span", { class: "t", text: "All day" }),
+    h("span", { class: "n" }, nameEl, e.rsvp === "needsAction" ? h("span", { class: "rsvp", text: " · Not RSVP'd" }) : null));
+}
+
+function calCard(en, day) {
+  const top = (en.s - gridLo) * PX, hgt = Math.max(13, (en.e - en.s) * PX - 2);
+  const w = 100 / en.ncol;
+  const style = `top:${top}px;height:${hgt}px;left:calc(${en.col * w}% + 1px);width:calc(${en.span * w}% - 3px)`;
+  const size = hgt < 22 ? " xs" : hgt < 40 ? " sm" : "";
+  if (en.kind === "ev") {
+    const e = en.ev, L = en.link;
+    const nameEl = h("button", { class: "open", type: "button", text: e.name, onclick: () => openEvent(e), title: "Details, Join call, and which task this meeting's time goes on" });
+    const linkBits = L ? [h("span", { class: "lk", text: "↳ " + L.name }), en.live ? h("span", { class: "live", dataset: { liveshort: "1" }, text: " ● " + fmtClock(timerElapsed()).slice(0, -3) }) : en.trackedSec >= 60 ? h("span", { class: "lk-t", text: " · " + fmtDur(en.trackedSec) }) : null] : [];
+    const card = h("div", { class: "cc cc-ev" + size + (e.rsvp === "declined" ? " declined" : "") + (e.pending ? " pending" : "") + (L ? " linked" : "") + (en.live ? " live" : ""), style, title: `${e.name}\n${fromMin(en.s)}–${fromMin(en.e)}` + (L ? `\nTime goes on: ${L.name}` : "") },
+      h("div", { class: "cc-row" }, h("div", { class: "cc-t" }, nameEl), L ? tinyTimer(L) : null),
+      L && hgt < 40 ? h("div", { class: "cc-m" }, `${fromMin(en.s)} `, ...linkBits)
+        : h("div", { class: "cc-m", text: `${fromMin(en.s)}–${fromMin(en.e)}` + (e.rsvp === "needsAction" ? " · Not RSVP'd" : "") }),
+      L && hgt >= 40 ? h("div", { class: "cc-m" }, ...linkBits) : null,
+      e.meet && hgt >= (L ? 66 : 54) ? h("a", { class: "cc-m", href: e.meet, target: "_blank", rel: "noopener", text: "Join call" }) : null);
+    return card;
+  }
+  const it = en.it;
+  const done = it.type === "asana" && isCompleted(it.gid);
+  const live = en.kind === "seg" && en.sg.live;
+  const cls = "cc cc-" + en.kind + size + (done ? " done" : "") + (live || en.live ? " live" : "") + (en.kind === "task" && it.type === "asana" && timerTaskGid() === it.gid ? " live" : "");
+  const el = h("div", { class: cls, style, dataset: { key: it.key }, title: `${it.name}\n${fromMin(en.s)}–${live ? "now" : fromMin(en.e)}` });
+  const chk = h("input", { type: "checkbox", class: "chk", checked: done, "aria-label": (done ? "Reopen: " : "Mark complete: ") + it.name, disabled: busyKeys.has(it.key) });
+  chk.addEventListener("change", () => toggleDone(it, chk.checked));
+  chk.addEventListener("pointerdown", e => e.stopPropagation());
+  const title = h("button", { class: "open", type: "button", onclick: () => openModal(it.key), text: it.name });
+  let meta;
+  if (en.kind === "seg") {
+    meta = live ? h("div", { class: "cc-m" }, `${fromMin(en.s)}–now `, h("span", { class: "live", dataset: { liveshort: "1" }, text: "● " + fmtClock(timerElapsed()).slice(0, -3) }))
+      : h("div", { class: "cc-m", text: `${fromMin(en.s)}–${fromMin(en.e)} · ${fmtDur((en.sg.e - en.sg.s) / 1000)} tracked` });
+  } else {
+    const tracked = en.trackedSec ? ` · ${fmtDur(en.trackedSec)} tracked` : "";
+    meta = h("div", { class: "cc-m", text: `${fromMin(en.s)}–${fromMin(en.e)}${tracked}` });
+    const lt = linkTag(it); if (lt) meta.append(" ", lt);
+  }
+  const timer = (en.kind === "seg" && !live && timerTaskGid() === it.gid) ? null : tinyTimer(it);
+  const lk = en.nearEv ? h("button", { class: "lkbtn", type: "button", text: "🔗", title: `Track “${en.nearEv.name}” on ${it.name} (every meeting with that name)`, "aria-label": `Link ${en.nearEv.name} to ${it.name}`, onclick: ev => { ev.stopPropagation(); quickLink(en.nearEv, it); } }) : null;
+  el.append(h("div", { class: "cc-row" }, chk, title, lk, timer), meta);
+  if (it.type === "asana" && hgt >= 52) el.append(h("div", { class: "cc-m faint", text: it.project }));
+
+  if (en.kind === "task") {
+    // move: drag the card; resize: drag the bottom edge (changes the length on the planner only, never in Asana)
+    makeDraggable(el, it.key);
+    const grip = h("div", { class: "grip", title: "Drag to change how long this shows (Asana isn't changed)", "aria-hidden": "true" });
+    grip.addEventListener("pointerdown", e => startResize(e, el, it, en));
+    el.append(grip);
+  }
+  return el;
+}
+
+let dragGrab = 0, dragDur = SNAP;
+function startResize(e, el, it, en) {
+  e.preventDefault(); e.stopPropagation();
+  el.setAttribute("draggable", "false"); el.classList.add("resizing");
+  const startY = e.clientY, startDur = en.e - en.s;
+  const meta = el.querySelector(".cc-m");
+  let dur = startDur;
+  const move = ev => {
+    dur = Math.max(SNAP, Math.round((startDur + (ev.clientY - startY) / PX) / SNAP) * SNAP);
+    dur = Math.min(dur, 24 * 60 - en.s);
+    el.style.height = Math.max(13, dur * PX - 2) + "px";
+    if (meta) meta.textContent = `${fromMin(en.s)}–${fromMin(en.s + dur)}`;
+  };
+  const up = () => {
+    document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up);
+    pointerDown = false;
+    if (state.plan[it.key] && dur !== startDur) { state.plan[it.key].dur = dur; scheduleSave(); }
+    renderAll();
+  };
+  document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+}
+
+function dropTarget(body) {
+  body.append(h("div", { class: "ghost", hidden: true }));
+  body.addEventListener("pointerdown", e => meetDown(e, body));
+}
+
+/* ---------- new meetings: click (or drag) on an empty time, like Google Calendar ---------- */
+let meetSel = null;
+const pendingMeets = [];           // shown straight away while Google Calendar catches up
+const knownGuests = new Set();     // email suggestions from your calendar
+const snap15 = m => Math.round(m / 15) * 15;
+function meetDown(e, body) {
+  if (e.button !== 0 || e.target !== body || pd) return;
+  const r = body.getBoundingClientRect();
+  const cur = gridLo + (e.clientY - r.top) / PX;
+  const m0 = Math.max(gridLo, Math.min(gridHi - 15, Math.floor(cur / 15) * 15));
+  meetSel = { body, r, day: body.dataset.day, m0, s: m0, e: m0 + 30, x: e.clientX, y: e.clientY, touch: e.pointerType !== "mouse", started: false };
+  if (!meetSel.touch) e.preventDefault();
+}
+function meetShow() {
+  const g = meetSel.body.querySelector(".ghost"); if (!g) return;
+  g.hidden = false; g.classList.add("new");
+  g.style.top = (meetSel.s - gridLo) * PX + "px"; g.style.height = Math.max(13, (meetSel.e - meetSel.s) * PX - 2) + "px";
+  g.textContent = `New meeting ${fromMin(meetSel.s)}–${fromMin(meetSel.e)}`;
+}
+document.addEventListener("pointermove", e => {
+  if (!meetSel) return;
+  const moved = Math.hypot(e.clientX - meetSel.x, e.clientY - meetSel.y);
+  if (meetSel.touch) { if (moved > 8) meetSel = null; return; }   // on touch, moving means scrolling
+  if (!meetSel.started && moved < 4) return;
+  meetSel.started = true;
+  const cur = gridLo + (e.clientY - meetSel.r.top) / PX;
+  if (cur >= meetSel.m0) { meetSel.s = meetSel.m0; meetSel.e = Math.min(gridHi, Math.max(meetSel.m0 + 15, Math.ceil(cur / 15) * 15)); }
+  else { meetSel.s = Math.max(gridLo, Math.floor(cur / 15) * 15); meetSel.e = meetSel.m0 + 15; }
+  meetShow();
+});
+document.addEventListener("pointerup", () => {
+  if (!meetSel) return;
+  const m = meetSel; meetSel = null;
+  const g = m.body.querySelector(".ghost"); if (g) { g.hidden = true; g.classList.remove("new"); }
+  openMeet({ day: m.day, s: m.s, e: m.e });
+});
+document.addEventListener("pointercancel", () => { if (meetSel) { const g = meetSel.body.querySelector(".ghost"); if (g) g.hidden = true; meetSel = null; } });
+
+let createTab = (() => { try { return localStorage.getItem("weekplanner.createTab") === "task" ? "task" : "meet"; } catch (e) { return "meet"; } })();
+function openMeet(pre, tab) {
+  if (tab) createTab = tab;
+  if (window.NO_CALENDAR) createTab = "task";
+  const ov = document.getElementById("meetOv"), box = document.getElementById("meetBox");
+  const guests = [];
+  const title = h("input", { type: "text", class: "mt-title", placeholder: "Add title", "aria-label": "Title", maxlength: "200" });
+  const date = h("input", { type: "date", value: pre.day, "aria-label": "Date" });
+  const st = h("input", { type: "time", step: "900", value: fromMin(pre.s), "aria-label": "Start time" });
+  const en = h("input", { type: "time", step: "900", value: fromMin(pre.e), "aria-label": "End time" });
+  st.addEventListener("change", () => { const a = toMin(st.value), len = toMin(en.value) - toMin(pre.s0 || fromMin(pre.s)); if (a != null) { const b = Math.min(24 * 60 - 1, a + Math.max(15, len || 30)); en.value = fromMin(b); pre.s0 = st.value; } });
+  pre.s0 = st.value;
+  const chips = h("div", { class: "chips" });
+  const dl = h("datalist", { id: "guestList" }, [...knownGuests].sort().map(m => h("option", { value: m })));
+  const gIn = h("input", { type: "email", placeholder: "Add guests (email)", "aria-label": "Add guests", list: "guestList", autocomplete: "off" });
+  const okMail = v => /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(v);
+  const drawChips = () => chips.replaceChildren(...guests.map((g, i) => h("span", { class: "gchip" }, g, h("button", { type: "button", "aria-label": "Remove " + g, text: "×", onclick: () => { guests.splice(i, 1); drawChips(); } }))));
+  const addGuests = () => {
+    const parts = gIn.value.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
+    const bad = parts.filter(x => !okMail(x));
+    parts.filter(okMail).forEach(x => { if (!guests.includes(x.toLowerCase())) guests.push(x.toLowerCase()); });
+    gIn.value = bad.join(" "); drawChips(); gIn.setCustomValidity(bad.length ? "Not an email address" : "");
+  };
+  gIn.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === "," || e.key === ";" || e.key === "Tab" && gIn.value) { if (gIn.value.trim()) { e.preventDefault(); addGuests(); } } });
+  gIn.addEventListener("change", () => { if (gIn.value.includes("@") && okMail(gIn.value.trim())) addGuests(); });
+  gIn.addEventListener("blur", () => { if (gIn.value.trim()) addGuests(); });
+  const meet = h("input", { type: "checkbox", checked: true });
+  const invite = h("input", { type: "checkbox", checked: true });
+  const loc = h("input", { type: "text", placeholder: "Add location", "aria-label": "Location" });
+  const desc = h("textarea", { rows: "3", placeholder: "Add description", "aria-label": "Description" });
+  const err = h("div", { class: "mt-err", hidden: true });
+  const save = h("button", { class: "btn primary", type: "button", text: "Save" });
+  const gcalLink = h("a", { href: "#", target: "_blank", rel: "noopener", class: "muted", text: "More options in Google Calendar" });
+  // Asana task fields
+  const projs = knownProjects();
+  const proj = h("select", { "aria-label": "Asana project" }, h("option", { value: "", text: "Choose a project…" }), ...[...projs].map(([g, n]) => h("option", { value: g, text: n })));
+  proj.value = projs.has(lastProj) ? lastProj : "";
+  const due = h("input", { type: "date", value: pre.day, "aria-label": "Asana due date" });
+  let dueTouched = false; due.addEventListener("change", () => { dueTouched = true; });
+  date.addEventListener("change", () => { if (!dueTouched) due.value = date.value; });
+  const fields = () => ({ title: title.value.trim(), day: date.value, start: st.value, end: en.value, guests: guests.slice(), meet: meet.checked, invite: invite.checked, loc: loc.value.trim(), desc: desc.value.trim(), proj: proj.value, projName: projs.get(proj.value) || "", due: due.value });
+  gcalLink.addEventListener("click", () => {
+    addGuests();
+    const f = fields(); const z = (d, t) => d.replace(/-/g, "") + "T" + t.replace(":", "") + "00";
+    const q = new URLSearchParams({ action: "TEMPLATE", text: f.title, dates: z(f.day, f.start) + "/" + z(f.day, f.end), ctz: TZ, details: f.desc, location: f.loc });
+    if (f.guests.length) q.set("add", f.guests.join(","));
+    gcalLink.href = "https://calendar.google.com/calendar/render?" + q.toString();
+  });
+  const close = () => { ov.hidden = true; box.replaceChildren(); };
+  save.addEventListener("click", async () => {
+    addGuests();
+    const f = fields();
+    if (!isDate(f.day) || toMin(f.start) == null || toMin(f.end) == null) { err.hidden = false; err.textContent = "Pick a date and times."; return; }
+    if (toMin(f.end) <= toMin(f.start)) { err.hidden = false; err.textContent = "The end time must be after the start time."; return; }
+    if (createTab === "task") {
+      if (!f.title) { err.hidden = false; err.textContent = "Give the task a name."; return; }
+      if (!f.proj) { err.hidden = false; err.textContent = "Choose an Asana project."; return; }
+      close(); createTaskAt(f); return;
+    }
+    if (gIn.value.trim()) { err.hidden = false; err.textContent = "Check the guest email address."; return; }
+    close();
+    createMeeting(f);
+  });
+  const meetBits = h("div", { class: "mt-group" },
+    h("div", { class: "mt-field" }, gIn, dl, chips),
+    h("label", { class: "mt-check" }, meet, h("span", { class: "meet-ico", "aria-hidden": "true" }), "Add Google Meet video conferencing"),
+    h("label", { class: "mt-check" }, invite, "Email invitations to guests"),
+    loc);
+  const taskBits = h("div", { class: "mt-group" },
+    h("label", { class: "inline" }, h("span", { class: "muted lbl-w", text: "Project" }), proj),
+    h("label", { class: "inline" }, h("span", { class: "muted lbl-w", text: "Asana due" }), due, h("span", { class: "muted", text: "· assigned to you" })),
+    h("p", { class: "muted small", text: "The time above puts it on your planner (Asana only gets the due date)." }));
+  const tabs = h("div", { class: "mt-tabs", role: "tablist", "aria-label": "What to create" });
+  const foot = h("div", { class: "mt-foot" }, gcalLink, h("span", { style: "flex:1" }), h("button", { class: "btn", type: "button", text: "Cancel", onclick: close }), save);
+  const show = () => {
+    tabs.replaceChildren(...[["meet", "Meeting"], ["task", "Asana task"]].filter(([v]) => !(window.NO_CALENDAR && v === "meet")).map(([v, l]) => h("button", { type: "button", role: "tab", "aria-selected": String(createTab === v), class: createTab === v ? "on" : "", text: l,
+      onclick: () => { createTab = v; try { localStorage.setItem("weekplanner.createTab", v); } catch (e) {} show(); title.focus(); } })));
+    meetBits.hidden = createTab !== "meet"; taskBits.hidden = createTab !== "task"; gcalLink.hidden = createTab !== "meet";
+    title.placeholder = createTab === "task" ? "Task name" : "Add title";
+    desc.placeholder = createTab === "task" ? "Add notes for the Asana task" : "Add description";
+    save.textContent = createTab === "task" ? "Create task" : "Save";
+    document.getElementById("meetTitle").textContent = createTab === "task" ? "New Asana task" : "New meeting";
+    err.hidden = true;
+  };
+  box.replaceChildren(
+    h("div", { class: "mt-head" }, h("h2", { id: "meetTitle", text: "New meeting" }), h("button", { class: "x", type: "button", "aria-label": "Close", text: "×", onclick: close })),
+    tabs, title,
+    h("div", { class: "mt-row" }, date, st, h("span", { text: "–" }), en),
+    meetBits, taskBits, desc, err, foot);
+  show();
+  ov.hidden = false;
+  setTimeout(() => title.focus(), 0);
+  box.onkeydown = e => { if (e.key === "Escape") close(); if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) save.click(); if (e.key === "Enter" && e.target === title) save.click(); };
+}
+
+function openEvent(e) {
+  const ov = document.getElementById("meetOv"), box = document.getElementById("meetBox");
+  const close = () => { ov.hidden = true; box.replaceChildren(); };
+  const curSr = linkSeriesOf(e), cur = curSr ? curSr.n + "|" + curSr.p : "";
+  const byName = !!state.links.names[normName(e.name)] && !state.links.ids[e.id];
+  const tasks = taskChoices().map(c => Object.assign(c, { key: c.sr.n + "|" + c.sr.p }));
+  if (curSr && !tasks.some(t => t.key === cur)) tasks.unshift({ key: cur, sr: curSr, name: curSr.label || curSr.n, text: (curSr.label || curSr.n) + "  ·  no open copy right now", project: "" });
+  const filter = h("input", { type: "text", placeholder: "Search tasks…", "aria-label": "Search tasks" });
+  const sel = h("select", { "aria-label": "Task this meeting's time goes on", size: "1" });
+  const fill = () => {
+    const q = filter.value.trim().toLowerCase();
+    const keep = sel.value || cur || "";
+    sel.replaceChildren(h("option", { value: "", text: "— Nothing (just a meeting) —" }),
+      ...tasks.filter(t => !q || t.key === keep || (t.name + " " + (t.project || "")).toLowerCase().includes(q))
+        .map(t => h("option", { value: t.key, selected: t.key === keep, text: t.text })));
+    if (q) { const first = [...sel.options].find(o => o.value && o.text.toLowerCase().includes(q)); if (first && !keep) sel.value = first.value; }
+  };
+  filter.addEventListener("input", fill); fill();
+  const all = h("input", { type: "radio", name: "lkscope", value: "all", checked: !cur || byName });
+  const one = h("input", { type: "radio", name: "lkscope", value: "one", checked: !!cur && !byName });
+  const L = curSr && resolveSeries(curSr, e.day);
+  const when = `${dayLabel(e.day)} · ${e.start}–${fromMin(toMin(e.start) + Math.round(e.hours * 60))}`;
+  box.replaceChildren(
+    h("div", { class: "mt-head" }, h("h2", { id: "meetTitle", text: "Meeting" }), h("button", { class: "x", type: "button", "aria-label": "Close", text: "×", onclick: close })),
+    h("div", { class: "ev-title", text: e.name }),
+    h("div", { class: "muted", text: when + (e.rsvp === "needsAction" ? " · Not RSVP'd" : e.rsvp === "declined" ? " · Declined" : "") }),
+    h("div", { class: "mt-row" },
+      e.meet ? h("a", { class: "btn primary small", href: e.meet, target: "_blank", rel: "noopener", text: "Join call" }) : null,
+      e.link ? h("a", { class: "btn small", href: e.link, target: "_blank", rel: "noopener", text: "Open in Google Calendar" }) : null,
+      L ? tinyTimerWide(L) : null),
+    h("div", { class: "mt-field" },
+      h("strong", { class: "lbl", text: "Track this meeting's time on" }),
+      (() => { const near = tasksNear(e).filter(t => !(curSr && inSeries(t, curSr))); return near.length ? h("div", { class: "near" }, h("span", { class: "muted small", text: "Next to this meeting:" }),
+        ...near.map(t => h("button", { class: "btn small", type: "button", title: "Link in one click", text: "🔗 " + t.name, onclick: () => { close(); if (all.checked) quickLink(e, t); else { setLink(e, seriesOf(t), "one"); toast("This meeting now tracks on " + t.name); } } }))) : null; })(),
+      filter, sel,
+      h("label", { class: "mt-check" }, all, `Every meeting called “${e.name}”`),
+      h("label", { class: "mt-check" }, one, "Only this one"),
+      h("p", { class: "muted small", text: "The timer button on the meeting tracks onto that task, and time tracked on it during the meeting shows inside the meeting. For repeating Asana tasks, each day uses that day's copy, so it carries on to the next one when Asana creates it. Nothing changes in Google Calendar or Asana." })),
+    h("div", { class: "mt-foot" }, h("span", { style: "flex:1" }),
+      h("button", { class: "btn", type: "button", text: "Cancel", onclick: close }),
+      h("button", { class: "btn primary", type: "button", text: "Save", onclick: () => { const t = tasks.find(x => x.key === sel.value); setLink(e, t ? t.sr : null, all.checked ? "all" : "one"); close(); toast(t ? "Linked: " + e.name + " → " + t.name + " (follows each new copy in Asana)" : "Unlinked: " + e.name); } })));
+  ov.hidden = false;
+  box.onkeydown = ev => { if (ev.key === "Escape") close(); };
+  setTimeout(() => filter.focus(), 0);
+}
+function tinyTimerWide(it) {
+  if (it.type !== "asana" || !evUsable() || !isGid(it.gid)) return null;
+  const on = timerTaskGid() === it.gid;
+  return h("button", { class: "btn small", type: "button", text: (on ? "■ Stop timer" : "▶ Start timer on ") + (on ? "" : it.name), onclick: () => { on ? stopTimer() : startTimer(it.gid, it.name); document.getElementById("meetOv").hidden = true; } });
+}
+
+// New Asana task from the timeline: created in Asana, then placed on your planner at that time and length.
+async function createTaskAt(f) {
+  lastProj = f.proj; try { localStorage.setItem("weekplanner.lastProject", f.proj); } catch (e) {}
+  const dur = Math.max(15, toMin(f.end) - toMin(f.start));
+  const tmp = { id: "tmpT-" + Date.now(), name: "New task: " + f.title, day: f.day, allDay: false, start: f.start, hours: dur / 60, pending: true, isTask: true, link: null, meet: null, rsvp: null };
+  pendingMeets.push(tmp); renderAll();
+  const before = new Set(data.asana.items.map(i => i.key));
+  const task = { name: f.title, project_id: f.proj, assignee: "me" };
+  if (isDate(f.due)) task.due_on = f.due;
+  if (f.desc) task.notes = f.desc;
+  const drop = () => { const i = pendingMeets.indexOf(tmp); if (i >= 0) pendingMeets.splice(i, 1); };
+  let gid = null, failed = null;
+  try {
+    if (!mcp) throw Object.assign(new Error("Asana isn't available here"), { code: "unavailable" });
+    const r = await mcp.callTool(S_ASANA, "create_tasks", { default_assignee: "me", tasks: [task] });
+    const p = (r && r.payload) || {};
+    const ok = Array.isArray(p.succeeded) && p.succeeded[0];
+    if (!ok && Array.isArray(p.failed) && p.failed.length) {
+      const msg = (p.failed[0] && (p.failed[0].error || p.failed[0].message)) || "Asana refused the task";
+      drop(); renderAll(); toast("Asana didn't create the task: " + (typeof msg === "string" ? msg : JSON.stringify(msg))); return;
+    }
+    gid = ok && (ok.gid || (ok.task && ok.task.gid)) ? String(ok.gid || ok.task.gid) : null;
+    toast("Asana task created: " + f.title);
+  } catch (e) { failed = e; toast("Waiting for Asana…"); }
+  const find = () => data.asana.items.find(i => gid ? i.gid === gid : (!before.has(i.key) && normName(i.name) === normName(f.title)));
+  const until = Date.now() + (failed ? 120000 : 60000);
+  while (Date.now() < until) {
+    if (mcp) await mcp.invalidate(S_ASANA, "search_tasks").catch(() => {});
+    await new Promise(r => setTimeout(r, 3000));
+    const it = find();
+    if (it) {
+      state.plan[it.key] = { day: f.day, time: f.start, order: 0, dur };
+      scheduleSave(); drop(); renderAll();
+      if (failed) toast("Asana task created: " + f.title);
+      return;
+    }
+  }
+  drop(); renderAll();
+  toast(failed ? "The Asana task wasn't created (not allowed, or Asana didn't answer). " + errText(S_ASANA, failed) + (failed.code ? " [" + failed.code + "]" : "")
+               : "Asana created the task, but it hasn't shown up here yet. Refresh in a minute to place it.");
+}
+
+function meetMatches(f) { return data.cal.items.some(e => e.day === f.day && e.start === f.start && e.name === (f.title || "(no title)")); }
+async function createMeeting(f) {
+  const tmp = { id: "tmp-" + Date.now(), name: f.title || "(no title)", day: f.day, allDay: false, start: f.start, hours: (toMin(f.end) - toMin(f.start)) / 60, pending: true, link: null, meet: null, rsvp: null };
+  pendingMeets.push(tmp); renderAll();
+  const args = { summary: tmp.name, startTime: `${f.day}T${f.start}:00`, endTime: `${f.day}T${f.end}:00`, addGoogleMeetUrl: !!f.meet };
+  if (f.guests.length) { args.attendees = f.guests.map(email => ({ email })); args.notificationLevel = f.invite ? "ALL" : "NONE"; }
+  if (f.loc) args.location = f.loc;
+  if (f.desc) args.description = f.desc;
+  const drop = () => { const i = pendingMeets.indexOf(tmp); if (i >= 0) pendingMeets.splice(i, 1); };
+  const refreshCal = () => mcp ? mcp.invalidate(S_CAL, "list_events").catch(() => {}) : null;
+  let failed = null;
+  try {
+    if (!mcp) throw Object.assign(new Error("Calendar isn't available here"), { code: "unavailable" });
+    const r = await mcp.callTool(S_CAL, "create_event", args);
+    const p = r && r.payload;
+    const meetUrl = p && (p.hangoutLink || p.conferenceUrl || (p.conferenceData && p.conferenceData.entryPoints && (p.conferenceData.entryPoints.find(x => x.entryPointType === "video") || {}).uri));
+    tmp.meet = safeUrl(meetUrl); tmp.link = safeUrl(p && p.htmlLink);
+    toast("Meeting added to Google Calendar" + (f.guests.length && f.invite ? " and invites sent." : "."));
+  } catch (e) { failed = e; toast("Waiting for Google Calendar…"); }
+  // Show it until Google Calendar lists it (also covers the case where the request "failed" while you were still clicking Allow).
+  const until = Date.now() + (failed ? 120000 : 30000);
+  while (Date.now() < until) {
+    await refreshCal();
+    await new Promise(r => setTimeout(r, 3000));
+    if (meetMatches(f)) { if (failed) toast("Meeting added to Google Calendar."); drop(); renderAll(); return; }
+  }
+  if (failed) { drop(); toast("The meeting wasn't created (not allowed, or Google Calendar didn't answer). " + errText(S_CAL, failed) + (failed.code ? " [" + failed.code + "]" : "")); }
+  else { tmp.pending = false; }
+  renderAll();
+}
+
+
+function renderDays() {
+  const wrap = document.getElementById("days"); wrap.replaceChildren();
+  wrap.style.gridTemplateColumns = `44px repeat(${DAYS.length}, minmax(${DAYS.length >= 5 ? 150 : 0}px, 1fr))`;
+  const items = allItems(); const byKey = new Map(items.map(i => [i.key, i]));
+  const today = nowKey();
+  const nowM = toMin(new Date().toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }));
+
+  const days = DAYS.map(k => {
+    const evs = data.cal.items.concat(window.WP ? WP.extraEvents() : [], pendingMeets.filter(p => !data.cal.items.some(e => e.day === p.day && e.start === p.start && e.name === p.name))).filter(e => e.day === k);
+    const planned = Object.entries(state.plan).filter(([key, p]) => p.day === k && byKey.has(key)).sort((a, b) => (a[1].order || 0) - (b[1].order || 0)).map(([key, p]) => ({ it: byKey.get(key), p }));
+    const timed = timedOn(k);
+    const plannedKeys = new Set(planned.map(x => x.it.key));
+    const segs = segmentsOn(k).filter(sg => byKey.has("as:" + sg.gid));
+    const slotSec = new Map(); for (const sg of segs) slotSec.set(sg.gid, (slotSec.get(sg.gid) || 0) + (sg.live ? timerElapsed() : (sg.e - sg.s) / 1000));
+    const autoTimed = [...timed.values()].map(t => Object.assign({}, t, { rest: Math.max(0, t.sec - (slotSec.get(t.gid) || 0)) }))
+      .filter(t => byKey.has("as:" + t.gid) && !plannedKeys.has("as:" + t.gid) && (t.rest >= 120 || (!slotSec.has(t.gid) && t.sec === 0)));
+    const entries = [];
+    const evEntries = [];
+    evs.filter(e => !e.allDay).forEach(e => {
+      const s = toMin(e.start), series = linkSeriesOf(e), lk = series && resolveSeries(series, k);
+      const en = { kind: "ev", s, e: s + Math.max(15, Math.round(e.hours * 60)), ev: e, series, link: lk || null, trackedSec: 0, live: false };
+      evEntries.push(en); entries.push(en);
+    });
+    planned.filter(x => toMin(x.p.time) != null).forEach(x => {
+      const s = toMin(x.p.time);
+      const en = { kind: "task", s, e: s + durOf(x.it), it: x.it, trackedSec: x.it.gid && timed.get(x.it.gid) ? timed.get(x.it.gid).sec : 0 };
+      if (isMsg(x.it)) { const sr = emailSeries(x.it); if (sr) { en.series = sr; en.trackedSec = 0; evEntries.push(en); } }
+      entries.push(en);
+    });
+    segs.forEach(sg => {
+      const s = toMin(hhmm(sg.s));
+      const e = sg.live ? Math.max(s + 1, k === today && nowM != null ? nowM : s + 1) : Math.max(s + 1, toMin(hhmm(sg.e)));
+      // Time tracked on a linked task during its meeting shows inside the meeting instead of as a separate block.
+      const sgItem = byKey.get("as:" + sg.gid) || { type: "asana", name: sg.name || "" };
+      const mine = en => en.series && inSeries(sgItem, en.series);
+      const host = evEntries.find(en => mine(en) && (Math.min(e, en.e) - Math.max(s, en.s) >= Math.min(e - s, en.e - en.s) / 2 - 0.01 || (sg.live && s >= en.s - 10 && s < en.e)));
+      if (host) { host.trackedSec += sg.live ? timerElapsed() : (sg.e - sg.s) / 1000; if (sg.live) host.live = true; return; }
+      entries.push({ kind: "seg", s, e: Math.max(e, s + 10), sg, it: byKey.get("as:" + sg.gid) });
+    });
+    for (const en of entries) {
+      if ((en.kind !== "task" && en.kind !== "seg") || !en.it || en.it.type !== "asana") continue;
+      const near = evEntries.find(x => x.kind === "ev" && !x.series && !x.ev.pending && x.ev.rsvp !== "declined" && Math.min(en.e, x.e) - Math.max(en.s, x.s) > 0);
+      if (near) en.nearEv = near.ev;
+    }
+    return { k, evs, planned, timed, autoTimed, entries: layout(entries) };
+  });
+  gridLo = DAY_START; gridHi = DAY_END;
+  for (const d of days) for (const en of d.entries) { gridLo = Math.min(gridLo, Math.floor(en.s / 60) * 60); gridHi = Math.max(gridHi, Math.ceil(en.e / 60) * 60); }
+  if (DAYS.includes(today) && nowM != null && nowM >= 6 * 60 && nowM < 22 * 60) { gridLo = Math.min(gridLo, Math.floor(nowM / 60) * 60); gridHi = Math.max(gridHi, Math.ceil((nowM + 1) / 60) * 60); }
+  gridLo = Math.max(0, gridLo); gridHi = Math.min(24 * 60, gridHi);
+  const gridH = (gridHi - gridLo) * PX;
+  const maxAllDay = Math.max(0, ...days.map(d => d.evs.filter(e => e.allDay).length));
+  alldayH = maxAllDay ? maxAllDay * 24 + 8 : 0;
+
+  // time labels on the left
+  const gutter = h("div", { class: "gutter", "aria-hidden": "true" }, h("div", { style: `height:${HEAD_H + alldayH + 1}px` }));
+  const lab = h("div", { class: "gutter-labels", style: `height:${gridH}px` });
+  for (let m = gridLo; m <= gridHi; m += 30) lab.append(h("span", { class: m % 60 ? "half" : "", style: `top:${(m - gridLo) * PX}px`, text: fromMin(m) }));
+  gutter.append(lab);
+  wrap.append(gutter);
+  const viewTotals = { tasks: 0, meet: 0, tracked: 0 };
+
+  for (const d of days) {
+    const k = d.k;
+    const meetH = d.evs.filter(e => !e.allDay && e.rsvp !== "declined").reduce((a, e) => a + e.hours, 0);
+    const trackedS = [...d.timed.values()].reduce((a, t) => a + t.sec, 0);
+    const taskMin = d.planned.reduce((a, x) => a + durOf(x.it), 0);
+    const booked = taskMin / 60 + meetH;
+    const pct = Math.min(100, booked / CORE_H * 100);
+    const head = h("div", { class: "day-head", style: `height:${HEAD_H}px` },
+      h("div", { class: "row" }, h("h3", { text: dayLabel(k) }), h("span", { class: "booked" }, k === today ? h("span", { class: "tag-today", text: "Today " }) : null, fmtH(booked) + " / " + fmtH(CORE_H))),
+      h("div", { class: "load", title: `${d.planned.length} task(s) planned` }, `Tasks ${fmtH(taskMin / 60)} · Meetings ${fmtH(meetH)}` + (trackedS ? ` · Tracked ${fmtDur(trackedS)}` : "")),
+      h("div", { class: "fill" + (booked > CORE_H ? " over" : ""), title: `${fmtH(booked)} of your ${fmtH(CORE_H)} core day booked (tasks + meetings)` }, h("i", { style: `width:${pct}%` })));
+    viewTotals.tasks += taskMin / 60; viewTotals.meet += meetH; viewTotals.tracked += trackedS;
+    const allday = h("div", { class: "allday", style: `height:${alldayH}px` }, d.evs.filter(e => e.allDay).map(evCard));
+
+    const body = h("div", { class: "grid-body", style: `height:${gridH}px`, dataset: { day: k } });
+    for (const en of d.entries) body.append(calCard(en, k));
+    if (k === today && nowM != null && nowM >= gridLo && nowM <= gridHi) body.append(h("i", { class: "nowline", style: `top:${(nowM - gridLo) * PX}px`, "aria-hidden": "true" }));
+    dropTarget(body, k);
+
+    // not on the timeline: scheduled for the day with no time, and tracked time with no start time
+    const untimed = d.planned.filter(x => toMin(x.p.time) == null);
+    const loose = h("div", { class: "loose", dataset: { day: k } });
+    loose.append(h("div", { class: "day-sub plain", text: untimed.length ? "Any time" : "Any time · drop here" }));
+    untimed.forEach(x => loose.append(mini(x.it, "day", d.timed.get(x.it.gid) ? d.timed.get(x.it.gid).sec : 0)));
+    if (d.autoTimed.length) {
+      loose.append(h("div", { class: "day-sub", text: "Tracked, no start time", title: "Typed into Everhour rather than timed, so there's no time of day" }));
+      d.autoTimed.sort((a, b) => b.rest - a.rest).forEach(t => loose.append(mini(byKey.get("as:" + t.gid), "auto", t.rest)));
+    }
+    wrap.append(h("div", { class: "day" + (k === today ? " today" : "") }, head, allday, body, loose));
+  }
+  if (data.cal.err) wrap.querySelector(".day .allday").before(h("div", { class: "section-err", text: errText(S_CAL, data.cal.err) }));
+  renderNav(viewTotals);
+}
+const CORE_H = 8.5;   // 07:30–16:00
+// Default time for the buttons above the days: the next half hour today (if today is shown), else 09:00 on the first day shown.
+function quickPre() {
+  const today = nowKey();
+  if (DAYS.includes(today)) {
+    const now = toMin(new Date().toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }));
+    const s = Math.min(23 * 60, Math.max(7 * 60 + 30, Math.ceil((now + 1) / 30) * 30));
+    return { day: today, s, e: s + 30 };
+  }
+  return { day: DAYS[0], s: 9 * 60, e: 9 * 60 + 30 };
+}
+function renderNav(t) {
+  const nav = document.getElementById("daynav"); if (!nav) return;
+  const range = DAYS.length > 1 ? `${dayLabel(DAYS[0])} – ${dayLabel(lastDay())}` : dayLabel(DAYS[0]);
+  const arrow = (dir, label) => h("button", { class: "btn icon", type: "button", "aria-label": label, title: label, text: dir < 0 ? "‹" : "›", onclick: () => setView(null, viewOff + dir * DAYS.length) });
+  nav.replaceChildren(
+    h("div", { class: "nav-l" },
+      arrow(-1, "Previous days"),
+      h("button", { class: "btn small", type: "button", text: "Today", disabled: viewOff === 0, onclick: () => setView(null, 0) }),
+      arrow(1, "Next days"),
+      h("strong", { class: "range", text: range })),
+    h("div", { class: "nav-new" },
+      h("button", { class: "btn small", type: "button", text: "+ Task", title: "New Asana task, placed on your planner", onclick: () => openMeet(quickPre(), "task") }),
+      ...(window.WP ? WP.navButtons.map(b => h("button", { class: "btn small", type: "button", text: b.label, title: b.title || "", onclick: () => b.onClick() })) : []),
+      window.NO_CALENDAR ? null : h("button", { class: "btn small", type: "button", text: "+ Meeting", title: "New Google Calendar meeting (with Google Meet)", onclick: () => openMeet(quickPre(), "meet") })),
+    h("div", { class: "nav-tot", text: `Tasks ${fmtH(t.tasks)} · Meetings ${fmtH(t.meet)}` + (t.tracked ? ` · Tracked ${fmtDur(t.tracked)}` : "") }),
+    h("div", { class: "seg", role: "group", "aria-label": "Days to show" }, h("span", { class: "muted", text: "Show" }),
+      ...[1, 2, 3, 5].map(n => h("button", { type: "button", class: n === viewN ? "on" : "", "aria-pressed": String(n === viewN), text: String(n), onclick: () => setView(n, null) })),
+      h("span", { class: "muted", text: " days" })));
+}
+
+/* ---------- list ---------- */
+const filt = { type: "all", status: "any", source: "all", due: "any", imp: 0, sort: "due", q: "", cat: "all" };
+function statusOk(it, s) {
+  if (s === "scheduled") return !!plannedDay(it);
+  if (s === "unscheduled") return !plannedDay(it);
+  if (s === "today") return timedToday(it);
+  if (s === "tracked") return hasTracked(it);
+  return true;
+}
+function renderFilterChips() {
+  const items = allItems().filter(i => !i.completed);
+  const tc = document.getElementById("typeChips"); tc.replaceChildren();
+  [["all", "All"], ["asana", "Asana"], ["email", "Email"], ["slack", "Slack"]].filter(([v]) => !((v === "email" && window.NO_EMAIL) || (v === "slack" && window.NO_SLACK))).forEach(([v, l]) => {
+    const n = v === "all" ? items.length : items.filter(i => i.type === v).length;
+    tc.append(h("button", { class: "chip", type: "button", "aria-pressed": String(filt.type === v), onclick: () => { filt.type = v; filt.source = "all"; renderBacklog(); renderFilterChips(); } }, `${l} `, h("span", { class: "num muted", text: n })));
+  });
+  const sc = document.getElementById("statusChips"); sc.replaceChildren();
+  const base = items.filter(i => filt.type === "all" || i.type === filt.type);
+  [["any", "Any status"], ["scheduled", "Scheduled"], ["unscheduled", "Not scheduled"], ["today", "Tracked today"], ["tracked", "Already tracked"]].forEach(([v, l]) => {
+    sc.append(h("button", { class: "chip", type: "button", "aria-pressed": String(filt.status === v), onclick: () => { filt.status = v; renderBacklog(); renderFilterChips(); } }, `${l} `, v === "any" ? null : h("span", { class: "num muted", text: base.filter(i => statusOk(i, v)).length })));
+  });
+  const cc = document.getElementById("catChips"); cc.replaceChildren();
+  const cats = allCats().filter(c => base.some(i => catOf(i) === c) || c === filt.cat);
+  if (filt.cat !== "all" && !cats.includes(filt.cat)) filt.cat = "all";
+  cc.append(h("button", { class: "chip", type: "button", "aria-pressed": String(filt.cat === "all"), onclick: () => { filt.cat = "all"; renderBacklog(); renderFilterChips(); }, text: "All categories" }));
+  cats.forEach(c => cc.append(h("button", { class: "chip", type: "button", "aria-pressed": String(filt.cat === c), onclick: () => { filt.cat = c; renderBacklog(); renderFilterChips(); } }, c + " ", h("span", { class: "num muted", text: base.filter(i => catOf(i) === c).length }))));
+  const dc = document.getElementById("dueChips"); dc.replaceChildren();
+  [["any", "Any date"], ["over", "Overdue"], ["today", "Today"], ["week", "Next 5 days"], ["none", "No date"]].forEach(([v, l]) => {
+    dc.append(h("button", { class: "chip", type: "button", "aria-pressed": String(filt.due === v), onclick: () => { filt.due = v; renderBacklog(); renderFilterChips(); }, text: l }));
+  });
+  const sel = document.getElementById("sourceSel");
+  const projects = [...new Set(items.filter(i => i.type === "asana").map(t => t.project))].sort();
+  const senders = [...new Set(data.email.items.map(e => e.sender))].sort();
+  const opts = [h("option", { value: "all", text: "All projects & senders" })];
+  if ((filt.type === "all" || filt.type === "asana") && projects.length) opts.push(h("optgroup", { label: "Asana projects" }, ...projects.map(p => h("option", { value: "p:" + p, text: p }))));
+  if ((filt.type === "all" || filt.type === "email") && senders.length) opts.push(h("optgroup", { label: "Email senders" }, ...senders.map(s => h("option", { value: "s:" + s, text: s }))));
+  const slackFrom = [...new Set(data.slack.items.map(e => e.sender))].sort();
+  if ((filt.type === "all" || filt.type === "slack") && slackFrom.length) opts.push(h("optgroup", { label: "Slack people" }, ...slackFrom.filter(x => !senders.includes(x)).map(s => h("option", { value: "s:" + s, text: s }))));
+  sel.replaceChildren(...opts); sel.value = filt.source;
+  if (sel.value !== filt.source) { filt.source = "all"; sel.value = "all"; }
+}
+/* ---------- categories (worked out from the Asana project name; you can change them) ---------- */
+const BASE_CATS = ["Maintenance", "Ad Hoc", "Site Project", "Internal"];
+function guessCat(project) {
+  const p = String(project || "");
+  if (/ad[\s-]?hoc/i.test(p)) return "Ad Hoc";
+  if (/maint|\bboh\b|retainer|hosting|support/i.test(p)) return "Maintenance";
+  if (/woww|stand-?ups?|meetings?|workshops?|continuous improvement|capacity|internal|team/i.test(p)) return "Internal";
+  if (/web\s?site|\bsite\b|landing|build|develop|design|redesign|launch|project/i.test(p)) return "Site Project";
+  return "Other";
+}
+let catMemo = new Map();
+function catOf(it) {
+  if (!it) return "Other";
+  if (catMemo.has(it.key)) return catMemo.get(it.key);
+  const c = catOfRaw(it); catMemo.set(it.key, c); return c;
+}
+function catOfRaw(it) {
+  const own = state.cats.tasks[it.key]; if (own) return own;
+  if (isMsg(it)) { const t = emailTaskOf(it); return t ? catOf(t) : it.type === "slack" ? "Slack" : "Email"; }
+  const pk = normName(it.project);
+  return state.cats.projects[pk] || guessCat(it.project);
+}
+function allCats() {
+  const seen = new Set(BASE_CATS.concat(state.cats.list, Object.values(state.cats.projects), Object.values(state.cats.tasks)));
+  for (const it of allItems()) seen.add(catOf(it));
+  const order = c => { const i = BASE_CATS.indexOf(c); return i >= 0 ? i : c === "Email" ? 90 : c === "Other" ? 99 : 50; };
+  return [...seen].filter(Boolean).sort((a, b) => order(a) - order(b) || a.localeCompare(b));
+}
+function setCat(it, cat, wholeProject) {
+  cat = String(cat || "").trim().slice(0, 40);
+  if (cat && !BASE_CATS.includes(cat) && !state.cats.list.includes(cat)) state.cats.list.push(cat);
+  if (wholeProject && it.type === "asana") {
+    const pk = normName(it.project);
+    if (!cat || cat === guessCat(it.project)) delete state.cats.projects[pk]; else state.cats.projects[pk] = cat;
+    delete state.cats.tasks[it.key];
+  } else if (!cat) delete state.cats.tasks[it.key];
+  else state.cats.tasks[it.key] = cat;
+  catMemo = new Map(); scheduleSave(); renderAll();
+}
+function catSection(it) {
+  const cur = catOf(it), cats = allCats();
+  const sel = h("select", { "aria-label": "Category" }, ...cats.map(c => h("option", { value: c, selected: c === cur, text: c })), h("option", { value: "__new", text: "New category…" }));
+  const whole = h("input", { type: "checkbox", checked: !state.cats.tasks[it.key] });
+  const apply = v => setCat(it, v, it.type === "asana" && whole.checked);
+  sel.addEventListener("change", () => {
+    if (sel.value === "__new") {
+      const inp = h("input", { type: "text", placeholder: "Category name", "aria-label": "New category name", maxlength: "40" });
+      const ok = h("button", { class: "btn small primary", type: "button", text: "Add", onclick: () => { if (inp.value.trim()) apply(inp.value); } });
+      inp.addEventListener("keydown", e => { if (e.key === "Enter" && inp.value.trim()) apply(inp.value); if (e.key === "Escape") { e.stopPropagation(); refreshModal(); } });
+      sel.replaceWith(h("span", { class: "inline" }, inp, ok)); setTimeout(() => inp.focus(), 0);
+    } else apply(sel.value);
+  });
+  return h("div", { class: "field" }, h("span", { text: "Category" }), h("div", { class: "inline" }, sel,
+    it.type === "asana" ? h("label", { class: "inline muted" }, whole, "All tasks in " + it.project) : h("span", { class: "muted", text: emailTaskOf(it) ? "(from its linked task unless you change it)" : "" })));
+}
+
+function filtered() {
+  const today = nowKey(); const q = filt.q.trim().toLowerCase();
+  let list = allItems().filter(it => {
+    if (it.completed) return false;
+    if (filt.type !== "all" && it.type !== filt.type) return false;
+    if (!statusOk(it, filt.status)) return false;
+    if (filt.source.startsWith("p:") && !(it.type === "asana" && it.project === filt.source.slice(2))) return false;
+    if (filt.source.startsWith("s:") && !(isMsg(it) && it.sender === filt.source.slice(2))) return false;
+    const d = effDue(it);
+    if (filt.due === "over" && !(d && d < today)) return false;
+    if (filt.due === "today" && d !== today) return false;
+    if (filt.due === "week" && !(d && d <= PLAN_DAYS[4])) return false;
+    if (filt.due === "none" && d) return false;
+    if (filt.imp && (metaOf(it.key).imp || 0) < filt.imp) return false;
+    if (filt.cat !== "all" && catOf(it) !== filt.cat) return false;
+    if (q && !(it.name + " " + it.project + " " + (it.sender || "") + " " + (it.snippet || "")).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const dueKey = it => effDue(it) || "9999";
+  const imp = it => metaOf(it.key).imp || 0;
+  if (filt.sort === "due") list.sort((a, b) => dueKey(a).localeCompare(dueKey(b)) || imp(b) - imp(a));
+  if (filt.sort === "imp") list.sort((a, b) => imp(b) - imp(a) || dueKey(a).localeCompare(dueKey(b)));
+  if (filt.sort === "project") list.sort((a, b) => a.project.localeCompare(b.project) || dueKey(a).localeCompare(dueKey(b)));
+  if (filt.sort === "cat") { const cats = allCats(); list.sort((a, b) => cats.indexOf(catOf(a)) - cats.indexOf(catOf(b)) || dueKey(a).localeCompare(dueKey(b)) || imp(b) - imp(a)); }
+  if (filt.sort === "tracked") list.sort((a, b) => todaySec(b) - todaySec(a) || dueKey(a).localeCompare(dueKey(b)));
+  return list;
+}
+function metaPills(it, full) {
+  const m = metaOf(it.key), imp = m.imp || 0, out = [];
+  if (imp) out.push(h("span", { class: "pill imp" + imp, text: ["", "Low", "Medium", "High"][imp] }));
+  if (it.type === "asana" && isCompleted(it.gid)) out.push(h("span", { class: "pill done", text: "Completed" }));
+  const pd = plannedDay(it); if (pd) out.push(h("span", { class: "pill sched", text: "Scheduled " + dayLabel(pd) + (state.plan[it.key].time ? " " + state.plan[it.key].time : "") }));
+  const cf = carriedFrom(it); if (cf) out.push(h("span", { class: "pill carry", text: "Was planned " + dayLabel(cf) }));
+  const cat = catOf(it);
+  if (!(isMsg(it) && (cat === "Email" || cat === "Slack"))) out.push(h("span", { class: "pill cat", title: "Category (change it in the task's details)", text: cat }));
+  if (it.type === "asana") {
+    out.push(h("span", { class: "pill asana", text: it.project }));
+    if (it.due) out.push(h("span", { class: "pill " + dueClass(it.due), text: (it.due < nowKey() ? "Overdue · " : "Asana due ") + shortDate(it.due) }));
+    else if (full && !it.extra) out.push(h("span", { class: "pill", text: "No Asana date" }));
+    const ts = todaySec(it); if (ts) out.push(h("span", { class: "pill ev-on", text: "⏱ " + fmtDur(ts) + " today" }));
+    const tr = data.ev.tracked[it.gid];
+    if (tr && !tr.err) out.push(h("span", { class: "pill" + (tr.sec ? " ev-on" : ""), title: "Total time in Everhour", text: tr.sec ? `${fmtH(tr.sec / 3600)} total${it.est ? " of " + fmtH(it.est) : ""}` : `nothing tracked${it.est ? " · " + fmtH(it.est) + " est" : ""}` }));
+    else if (it.est != null) out.push(h("span", { class: "pill", text: fmtH(it.est) + " est" }));
+  } else {
+    if (it.type === "slack") out.push(h("span", { class: "pill slack", text: "Slack" }), h("span", { class: "pill", text: { saved: "Saved for later", pin: "Picked in Slack" }[it.kind] || "Slack" }), h("span", { text: it.sender + " · " + it.where }));
+    else out.push(h("span", { class: "pill email", text: "Email" }), h("span", { text: it.sender }));
+    if (it.date) out.push(h("span", { text: "· " + shortDate(it.date) }));
+  }
+  if (m.due) out.push(h("span", { class: "pill mine " + dueClass(m.due), text: "Your due " + shortDate(m.due) }));
+  return out;
+}
+function timerButton(gid, name) {
+  if (!evUsable() || !isGid(gid)) return null;
+  if (timerTaskGid() === gid) return h("button", { class: "btn small stop", type: "button", onclick: () => stopTimer(), dataset: { live: "1" }, text: "■ Stop " + fmtClock(timerElapsed()).slice(0, -3) });
+  return h("button", { class: "btn small go", type: "button", disabled: busyKeys.has("as:" + gid), onclick: () => startTimer(gid, name), text: "▶ Track" });
+}
+function listRow(it) {
+  const timing = it.type === "asana" && timerTaskGid() === it.gid;
+  const el = h("div", { class: "row-item" + (timing ? " timing" : ""), dataset: { key: it.key } });
+  makeDraggable(el, it.key);
+  const chk = h("input", { type: "checkbox", class: "chk", "aria-label": "Mark complete: " + it.name, disabled: busyKeys.has(it.key) });
+  chk.addEventListener("change", () => complete(it));
+  const main = h("div", { class: "main" }, h("button", { class: "open", type: "button", onclick: () => openModal(it.key), text: it.name }), h("div", { class: "meta" }, metaPills(it, false), linkTag(it)));
+  if (isMsg(it) && it.snippet && it.snippet !== it.name) main.append(h("div", { class: "snip", text: it.snippet }));
+  const planSel = h("select", { "aria-label": "Schedule for a day" }, h("option", { value: "", text: plannedDay(it) ? "Unschedule" : "Schedule for…" }), ...menuDays(it).map(k => h("option", { value: k, selected: plannedDay(it) === k, text: dayLabel(k) })));
+  if (plannedDay(it)) planSel.value = plannedDay(it);
+  planSel.addEventListener("change", () => setPlan(it.key, planSel.value || null));
+  const et = isMsg(it) ? emailTaskOf(it) : null;
+  const quick = h("div", { class: "quick" }, planSel,
+    it.type === "asana" ? timerButton(it.gid, it.name)
+      : et ? timerButton(et.gid, et.name)
+      : isMsg(it) ? h("button", { class: "btn small", type: "button", title: "Link this message to an Asana task (or create one) so its time can be tracked", onclick: () => openModal(it.key, "link"), text: "Link task" }) : null,
+    h("button", { class: "btn small", type: "button", onclick: () => openModal(it.key), text: "Details" }));
+  el.append(chk, main, quick);
+  return el;
+}
+function renderBacklog() {
+  const box = document.getElementById("backlog"); box.replaceChildren();
+  const list = filtered();
+  document.getElementById("backlogCount").textContent = `· ${list.length} shown`;
+  for (const [which, server] of [["asana", S_ASANA], ["email", S_GMAIL], ["slack", S_SLACK]]) {
+    const err = data[which].err;
+    if (err) {
+      const row = h("div", { class: "section-err", style: "grid-column:1/-1" }, h("span", { text: errText(server, err) }));
+      if (err.code === "approval_required" || err.code === "not_in_manifest") row.append(h("button", { class: "btn small", type: "button", text: "Allow " + server, onclick: () => which === "asana" ? approve(S_ASANA, "search_tasks", { assignee_any: "me", completed: false, limit: 1 }) : which === "email" ? approve(S_GMAIL, "search_threads", { query: EMAIL_QUERY, pageSize: 1 }) : approve(S_SLACK, "slack_search_public_and_private", { filters: "hasmy::pushpin:", limit: 1, natural_language_query: "" }) }));
+      box.append(row);
+    }
+  }
+  if (!mcp) { box.append(h("div", { class: "loading", text: mcpGone ? "This app can't reach Asana or Everhour. Check Settings." : "Connecting to Asana and Everhour…" })); return; }
+  if (!data.asana.loaded && !data.email.loaded) { box.append(h("div", { class: "loading", text: "Loading Asana tasks and unread email…" })); return; }
+  if (!list.length) box.append(h("div", { class: "loading", text: filt.status === "tracked" && !evUsable() ? "Everhour isn't connected here, so tracked time can't be checked." : "Nothing matches these filters." }));
+  let lastCat = null;
+  list.forEach(it => {
+    if (filt.sort === "cat") { const c = catOf(it); if (c !== lastCat) { lastCat = c; box.append(h("h3", { class: "cat-head", text: c + " · " + list.filter(x => catOf(x) === c).length })); } }
+    box.append(listRow(it));
+  });
+}
+function renderDone() {
+  const box = document.getElementById("doneList"); box.replaceChildren();
+  if (!state.done.length) { box.append(h("div", { class: "loading", text: "Ticked tasks and emails show here, so you can reopen them." })); return; }
+  for (const d of state.done) {
+    const cb = h("input", { type: "checkbox", checked: true, disabled: busyKeys.has(d.key), "aria-label": "Reopen " + d.name });
+    cb.addEventListener("change", () => reopen(d));
+    const t = new Date(d.at || Date.now());
+    const when = keyOfDate(t) === nowKey() ? "Today " + fmtTime(t) : t.toLocaleDateString("en-ZA", { timeZone: TZ, day: "numeric", month: "short" });
+    const link = safeUrl(d.link);
+    box.append(h("div", { class: "done-item" + (busyKeys.has(d.key) ? " busy" : "") }, cb,
+      h("div", null, h("div", { class: "ttl" }, link ? h("a", { href: link, target: "_blank", rel: "noopener", text: d.name }) : d.name),
+        h("div", { class: "meta" }, h("span", { class: "pill " + (d.type === "asana" ? "asana" : d.type === "slack" ? "slack" : "email"), text: d.type === "asana" ? "Asana" : d.type === "slack" ? "Slack" : "Email" }), h("span", { text: (d.sub || "") + " · " + when })))));
+  }
+}
+
+/* ---------- details pop-up ---------- */
+/* ---------- emails -> Asana task (link an existing one, or create one) ---------- */
+let linkQ = "", emailForm = null, focusLink = false;
+let lastProj = (() => { try { return localStorage.getItem("weekplanner.lastProject") || ""; } catch (e) { return ""; } })();
+function knownProjects() {
+  const m = new Map();
+  for (const t of allItems()) if (t.type === "asana") for (const p of t.projects || []) if (p.gid && p.name) m.set(p.gid, p.name);
+  return new Map([...m.entries()].sort((a, b) => a[1].localeCompare(b[1], undefined, { sensitivity: "base" })));
+}
+function emailLinkSection(it) {
+  const sr = emailSeries(it), t = emailTaskOf(it);
+  const inner = h("div", { class: "elink-in" });
+  if (sr) {
+    inner.append(h("div", { class: "inline" },
+      h("strong", { text: t ? t.name : (sr.label || sr.n) }),
+      h("span", { class: "muted", text: t ? t.project : "waiting for it to show up from Asana…" }),
+      t ? timerButton(t.gid, t.name) : null,
+      t ? h("button", { class: "btn small", type: "button", text: "Open task", onclick: () => openModal(t.key) }) : null,
+      h("button", { class: "btn small", type: "button", text: "Unlink", onclick: () => { setEmailLink(it, null); refreshModal(); } })));
+  } else if (emailForm && emailForm.key === it.key) {
+    inner.append(createTaskForm(it));
+  } else {
+    const choices = taskChoices();
+    const q = h("input", { type: "text", placeholder: "Search your Asana tasks…", value: linkQ, "aria-label": "Search Asana tasks", id: "elinkQ" });
+    const sel = h("select", { "aria-label": "Asana task" });
+    const fill = () => {
+      linkQ = q.value; const qq = q.value.trim().toLowerCase();
+      sel.replaceChildren(h("option", { value: "", text: "Choose a task…" }),
+        ...choices.filter(c => !qq || c.text.toLowerCase().includes(qq)).map(c => h("option", { value: c.sr.n + "|" + c.sr.p, text: c.text })));
+      if (qq && sel.options.length > 1) sel.selectedIndex = 1;
+    };
+    q.addEventListener("input", fill); fill();
+    const link = () => { const c = choices.find(c => c.sr.n + "|" + c.sr.p === sel.value); if (!c) return; linkQ = ""; setEmailLink(it, c.sr); refreshModal(); toast("Email linked to " + c.name); };
+    q.addEventListener("keydown", e => { if (e.key === "Enter") link(); });
+    inner.append(q, h("div", { class: "inline" }, sel, h("button", { class: "btn small primary", type: "button", text: "Link", onclick: link })),
+      h("div", { class: "inline" }, h("span", { class: "muted", text: "or" }),
+        h("button", { class: "btn small", type: "button", text: "+ Create Asana task from this email", onclick: () => { emailForm = { key: it.key, name: it.name, proj: lastProj, due: plannedDay(it) || nowKey() }; refreshModal(); } })));
+  }
+  return h("div", { class: "field elink" }, h("span", { text: "Time goes on" }), inner);
+}
+function createTaskForm(it) {
+  const f = emailForm;
+  const name = h("input", { type: "text", value: f.name, "aria-label": "Task name" });
+  name.addEventListener("input", () => { f.name = name.value; });
+  const projs = knownProjects();
+  const proj = h("select", { "aria-label": "Asana project" }, h("option", { value: "", text: "Choose a project…" }), ...[...projs].map(([g, n]) => h("option", { value: g, text: n })));
+  proj.value = projs.has(f.proj) ? f.proj : "";
+  proj.addEventListener("change", () => { f.proj = proj.value; });
+  const due = h("input", { type: "date", value: f.due || "", "aria-label": "Due date" });
+  due.addEventListener("change", () => { f.due = due.value; });
+  const err = h("div", { class: "mt-err", hidden: true });
+  const go = () => {
+    if (!f.name.trim()) { err.hidden = false; err.textContent = "Give the task a name."; return; }
+    if (!f.proj) { err.hidden = false; err.textContent = "Choose a project."; return; }
+    createAsanaTask(it, { name: f.name.trim(), proj: f.proj, projName: projs.get(f.proj) || "", due: f.due });
+  };
+  return h("div", { class: "ctask" },
+    h("label", { class: "inline" }, h("span", { class: "muted", text: "Name" }), name),
+    h("label", { class: "inline" }, h("span", { class: "muted", text: "Project" }), proj),
+    h("label", { class: "inline" }, h("span", { class: "muted", text: "Due" }), due, h("span", { class: "muted", text: "· assigned to you" })),
+    err,
+    h("div", { class: "inline" }, h("button", { class: "btn small primary", type: "button", text: "Create and link", onclick: go }),
+      h("button", { class: "btn small", type: "button", text: "Cancel", onclick: () => { emailForm = null; refreshModal(); } })));
+}
+async function createAsanaTask(it, f) {
+  const sr = { n: normName(f.name), p: normName(f.projName), label: f.name };
+  lastProj = f.proj; try { localStorage.setItem("weekplanner.lastProject", f.proj); } catch (e) {}
+  emailForm = null; setEmailLink(it, sr); refreshModal();
+  const notes = (it.type === "slack" ? "From Slack (" + it.where + "): " + (it.snippet || it.name) : "From email: " + it.name) + (it.sender ? "\nFrom: " + it.sender : "") + (it.link ? "\n" + it.link : "");
+  const task = { name: f.name, project_id: f.proj, assignee: "me", notes };
+  if (isDate(f.due)) task.due_on = f.due;
+  let failed = null;
+  try {
+    if (!mcp) throw Object.assign(new Error("Asana isn't available here"), { code: "unavailable" });
+    const r = await mcp.callTool(S_ASANA, "create_tasks", { default_assignee: "me", tasks: [task] });
+    const p = (r && r.payload) || {};
+    if (Array.isArray(p.failed) && p.failed.length && !(Array.isArray(p.succeeded) && p.succeeded.length)) {
+      const msg = (p.failed[0] && (p.failed[0].error || p.failed[0].message)) || "Asana refused the task";
+      throw Object.assign(new Error(typeof msg === "string" ? msg : JSON.stringify(msg)), { code: "refused", refused: true });
+    }
+    toast("Asana task created and linked: " + f.name);
+  } catch (e) {
+    failed = e;
+    if (e.refused) { setEmailLink(it, null); toast("Asana didn't create the task: " + e.message); refreshModal(); return; }
+    toast("Waiting for Asana…");
+  }
+  const until = Date.now() + (failed ? 120000 : 60000);
+  while (Date.now() < until) {
+    if (mcp) await mcp.invalidate(S_ASANA, "search_tasks").catch(() => {});
+    await new Promise(r => setTimeout(r, 3000));
+    if (!emailSeries(it)) return;                        // you unlinked it meanwhile
+    if (emailTaskOf(it)) { if (failed) toast("Asana task created and linked: " + f.name); renderAll(); refreshModal(); return; }
+  }
+  if (failed && !emailTaskOf(it)) { setEmailLink(it, null); refreshModal(); toast("The Asana task wasn't created (not allowed, or Asana didn't answer). " + errText(S_ASANA, failed) + (failed.code ? " [" + failed.code + "]" : "")); }
+}
+
+/* ---------- one-click link: a task next to a meeting ---------- */
+function quickLink(ev, it) {
+  const k = normName(ev.name), prev = state.links.names[k], prevId = state.links.ids[ev.id];
+  setLink(ev, seriesOf(it), "all");
+  toast(`“${ev.name}” now tracks on ${it.name}`, { label: "Undo", fn: () => {
+    if (prev) state.links.names[k] = prev; else delete state.links.names[k];
+    if (prevId) state.links.ids[ev.id] = prevId;
+    scheduleSave(); renderAll();
+  } });
+}
+// Asana tasks on the timeline close to a meeting (planned there, or tracked during it)
+function tasksNear(e) {
+  const s = toMin(e.start), en = s + Math.round(e.hours * 60), out = new Map();
+  const add = it => { if (it && it.type === "asana") { const sr = seriesOf(it); out.set(sr.n + "|" + sr.p, it); } };
+  const byKey = new Map(allItems().map(i => [i.key, i]));
+  for (const [key, p] of Object.entries(state.plan)) { if (p.day !== e.day) continue; const t = toMin(p.time); const it = byKey.get(key); if (t != null && it && t < en + 30 && t + durOf(it) > s - 30) add(it); }
+  for (const sg of segmentsOn(e.day)) { const a = toMin(hhmm(sg.s)), b = sg.live ? a + 30 : toMin(hhmm(sg.e)); if (a < en + 30 && b > s - 30) add(byKey.get("as:" + sg.gid)); }
+  return [...out.values()];
+}
+
+let modalKey = null, addFormOpen = false;
+function openModal(key, focus) { modalKey = key; addFormOpen = false; if (key !== (emailForm && emailForm.key)) emailForm = null; focusLink = focus === "link"; refreshModal(); const ov = document.getElementById("overlay"); ov.hidden = false; setTimeout(() => { const f = (focusLink && ov.querySelector("#elinkQ")) || ov.querySelector(".x"); if (f) f.focus(); focusLink = false; }, 0); }
+function closeModal() { modalKey = null; document.getElementById("overlay").hidden = true; }
+function refreshModal() {
+  if (!modalKey) return;
+  const it = allItems().find(i => i.key === modalKey);
+  const box = document.getElementById("modal"); box.replaceChildren();
+  if (!it) { closeModal(); return; }
+  const m = metaOf(it.key);
+  const head = h("div", { class: "modal-head" }, h("h2", { id: "modalTitle", text: it.name }), h("div", { class: "meta" }, metaPills(it, true)),
+    h("button", { class: "x", type: "button", "aria-label": "Close", text: "×", onclick: closeModal }));
+  const bodyEl = h("div", { class: "modal-body" });
+  if (it.link) bodyEl.append(h("div", null, h("a", { href: it.link, target: "_blank", rel: "noopener", text: it.type === "asana" ? "Open in Asana ↗" : it.type === "slack" ? "Open in Slack ↗" : "Open in Gmail ↗" })));
+  if (isMsg(it) && it.snippet) bodyEl.append(h("div", { class: "snipbox", text: it.snippet }));
+  const impSel = h("select", { "aria-label": "Importance" }, ...[["0", "Not set"], ["3", "High"], ["2", "Medium"], ["1", "Low"]].map(([v, l]) => h("option", { value: v, selected: String(m.imp || 0) === v, text: l })));
+  impSel.addEventListener("change", () => { setMeta(it.key, "imp", Number(impSel.value)); refreshModal(); });
+  const dueIn = h("input", { type: "date", value: m.due || "", "aria-label": "Your due date" });
+  dueIn.addEventListener("change", () => { setMeta(it.key, "due", dueIn.value); refreshModal(); });
+  const clearDue = m.due ? h("button", { class: "btn small", type: "button", text: "Clear", onclick: () => { setMeta(it.key, "due", ""); refreshModal(); } }) : null;
+  const daySel = h("select", { "aria-label": "Scheduled day" }, h("option", { value: "", text: "Not scheduled" }), ...menuDays(it).map(k => h("option", { value: k, text: dayLabel(k) })));
+  daySel.value = plannedDay(it) || "";
+  daySel.addEventListener("change", () => { setPlan(it.key, daySel.value || null); refreshModal(); });
+  const timeIn = h("input", { type: "time", value: (state.plan[it.key] && state.plan[it.key].time) || "", disabled: !plannedDay(it), "aria-label": "Start time" });
+  timeIn.addEventListener("change", () => { if (state.plan[it.key]) { state.plan[it.key].time = timeIn.value; scheduleSave(); renderAll(); refreshModal(); } });
+  bodyEl.append(
+    h("label", { class: "field" }, h("span", { text: "Importance" }), impSel),
+    h("div", { class: "field" }, h("span", { text: "Your due date" }), h("div", { class: "inline" }, dueIn, clearDue, it.due ? h("span", { class: "muted", text: "Asana: " + shortDate(it.due) }) : null)),
+    h("div", { class: "field" }, h("span", { text: "Scheduled" }), h("div", { class: "inline" }, daySel, h("label", { class: "inline muted" }, "at", timeIn))));
+  bodyEl.append(catSection(it));
+  if (isMsg(it)) bodyEl.append(emailLinkSection(it));
+  const lm = meetingsLinkedTo(it);
+  if (lm.length) bodyEl.append(h("div", { class: "field" }, h("span", { text: "Meetings tracked here" }), h("div", { class: "inline" },
+    ...lm.map(n => { const ev = data.cal.items.find(e => normName(e.name) === n); const label = ev ? ev.name : n;
+      return h("span", { class: "gchip" }, label, h("button", { type: "button", "aria-label": "Unlink " + label, title: "Unlink", text: "×", onclick: () => { delete state.links.names[n]; scheduleSave(); renderAll(); } })); }))));
+  if (plannedDay(it)) {
+    const own = state.plan[it.key] && Number(state.plan[it.key].dur) >= SNAP;
+    bodyEl.append(h("div", { class: "field" }, h("span", { text: "Shows as" }), h("div", { class: "inline" },
+      h("span", { text: fmtDur(durOf(it) * 60) + (own ? " (your length)" : it.est ? " (Asana work hours)" : " (default)") }),
+      own ? h("button", { class: "btn small", type: "button", text: "Reset length", onclick: () => { delete state.plan[it.key].dur; scheduleSave(); renderAll(); } }) : null,
+      h("span", { class: "muted", text: "Drag a block's bottom edge to change it. Asana isn't changed." }))));
+  }
+  if (it.type === "asana") {
+    const ts = todaySec(it), tr = data.ev.tracked[it.gid];
+    const evLine = h("div", { class: "inline" });
+    evLine.append(h("span", { text: (ts ? fmtDur(ts) + " today" : "Nothing today") + (tr && !tr.err ? " · " + fmtH((tr.sec || 0) / 3600) + " total" : "") + (it.est ? " · " + fmtH(it.est) + " estimate" : "") }));
+    const tb = timerButton(it.gid, it.name); if (tb) evLine.append(tb);
+    if (canAddTime()) evLine.append(h("button", { class: "btn small", type: "button", "aria-expanded": String(addFormOpen), text: "+ Add time", onclick: () => { addFormOpen = !addFormOpen; refreshModal(); } }));
+    bodyEl.append(h("div", { class: "field" }, h("span", { text: "Everhour" }), evUsable() ? evLine : h("span", { class: "muted", text: data.ev.mode === "connect" ? "Connect Everhour at the top of the app." : "Everhour isn't available here." })));
+    if (addFormOpen) bodyEl.append(addTimeForm(it.gid));
+  }
+  bodyEl.append(h("div", { class: "modal-foot" },
+    (it.type === "asana" && isCompleted(it.gid))
+      ? h("button", { class: "btn", type: "button", disabled: busyKeys.has(it.key), text: "Reopen in Asana", onclick: () => { closeModal(); reopenItem(it); } })
+      : h("button", { class: "btn primary", type: "button", disabled: busyKeys.has(it.key), text: it.type === "asana" ? "Complete in Asana" : "Mark done", onclick: () => complete(it) }),
+    h("button", { class: "btn", type: "button", text: "Close", onclick: closeModal })));
+  box.append(head, bodyEl);
+}
+function addTimeForm(gid) {
+  const hrs = h("input", { type: "text", inputmode: "decimal", placeholder: "0:30", "aria-label": "Time to add, as h:mm or hours", size: "5" });
+  const dt = h("input", { type: "date", value: nowKey(), "aria-label": "Date for the time" });
+  const go = h("button", { class: "btn small primary", type: "button", text: "Add to Everhour" });
+  go.addEventListener("click", async () => {
+    const v = hrs.value.trim(); let secs = 0;
+    const mm = v.match(/^(\d+):([0-5]\d)$/); if (mm) secs = Number(mm[1]) * 3600 + Number(mm[2]) * 60; else if (/^\d+([.,]\d+)?$/.test(v)) secs = parseFloat(v.replace(",", ".")) * 3600;
+    if (!(secs > 0) || secs > 86400) { toast("Enter time as h:mm (0:45) or hours (1.5)."); return; }
+    go.disabled = true;
+    if (await addTime(gid, dt.value, secs)) { addFormOpen = false; refreshModal(); }
+    go.disabled = false;
+  });
+  return h("div", { class: "addtime" }, h("label", null, "Add", hrs), h("label", null, "on", dt), go);
+}
+
+/* ---------- header ---------- */
+let connectOpen = false;
+function renderTimer() {
+  const box = document.getElementById("timer"); box.replaceChildren(); box.classList.remove("on");
+  const d = data.ev;
+  if (d.mode === "connect" && d.perm === "unavailable") {
+    box.append(h("span", { class: "muted", text: "Everhour can't run in this installed app: your organization blocks full access" + (data.ev.hostFailed ? " and the local connector isn't reachable here" : "") + ". Check your Everhour key in Settings." }));
+  } else if (d.mode === "connect" || (d.mode === "api" && d.err && d.err.code === "ev_auth")) {
+    if (!connectOpen) {
+      box.append(h("span", { class: "muted", text: d.err && d.err.code === "ev_auth" ? "Everhour rejected the saved key." : "Connect Everhour to track time in this app." }),
+        h("button", { class: "btn small primary", type: "button", text: "Connect Everhour", onclick: () => { connectOpen = true; renderTimer(); } }));
+    } else {
+      const inp = h("input", { type: "password", autocomplete: "off", placeholder: "Everhour API key", "aria-label": "Everhour API key", class: "keyin" });
+      const save = h("button", { class: "btn small primary", type: "button", text: "Save on this Mac" });
+      save.addEventListener("click", async () => { save.disabled = true; if (await connectEverhour(inp.value)) connectOpen = false; save.disabled = false; renderAll(); });
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") save.click(); });
+      box.append(h("div", { class: "connect" },
+        h("div", { class: "muted", style: "font-size:12px", text: "Paste your key from Everhour → Settings → Profile. It's saved only on this Mac." }),
+        h("div", { style: "display:flex;gap:6px" }, inp, save, h("button", { class: "btn small", type: "button", text: "Cancel", onclick: () => { connectOpen = false; renderTimer(); } }))));
+      setTimeout(() => inp.focus(), 0);
+    }
+  } else if (d.mode === "none" || (d.mode === "host" && !mcp)) {
+    box.append(h("span", { class: "muted", text: "Everhour: not available in this view" }));
+  } else if (!d.loaded) {
+    box.append(h("span", { class: "muted", text: "Everhour: checking…" }));
+  } else if (d.err && !d.timer) {
+    box.append(h("span", { class: "muted", text: d.mode === "host" && d.err.code === "server_not_connected" ? (installState === "available" || installState === "installed" ? "Everhour isn't connected. Add your API key in Settings." : "Everhour isn't connected. Add your API key in Settings.") : errText(S_EV, d.err) }));
+    if (d.err.code === "approval_required") box.append(h("button", { class: "btn small", type: "button", text: "Allow Everhour", onclick: () => approve(S_EV, "everhour_get_current_timer", {}) }));
+  } else if (!d.timer) {
+    box.append(h("span", { class: "muted", text: "Everhour" + (d.who ? " (" + d.who + ")" : "") + ": no timer running." }));
+  } else {
+    box.classList.add("on");
+    const name = d.timer.task && d.timer.task.name ? String(d.timer.task.name) : "Timer running";
+    const gid = timerTaskGid();
+    box.append(h("span", { class: "pulse" }), h("span", { class: "clock", id: "clock", text: fmtClock(timerElapsed()) }),
+      gid ? h("button", { class: "what open", type: "button", style: "all:unset;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:280px", title: name, text: name, onclick: () => openModal("as:" + gid) }) : h("span", { class: "what", title: name, text: name }),
+      h("button", { class: "btn small stop", type: "button", text: "Stop", onclick: () => stopTimer() }));
+  }
+  box.append(diagPanel());
+}
+let diagOpen = false;
+function diagPanel() {
+  const d = data.ev;
+  const det = h("details", { class: "evdiag" }); if (diagOpen) det.open = true;
+  det.addEventListener("toggle", () => { diagOpen = det.open; });
+  const yes = (b, t, f) => h("dd", { class: b ? "ok" : "no", text: b ? t : f });
+  const modeTxt = { host: "Direct to Everhour (your API key)", api: "Direct (this Mac)", connect: "Not connected", none: "None" }[d.mode] || d.mode;
+  const dl = h("dl", null,
+    h("dt", { text: "Running in" }), h("dd", { class: inApp ? "ok" : "", text: inApp ? "Week Planner for Mac" : "Week Planner for Mac" }),
+    h("dt", { text: "Connection" }), h("dd", { text: modeTxt + (d.appHostTry ? " (trying…)" : "") }));
+  if (inApp) dl.append(h("dt", { text: "Local connector" }), h("dd", { class: d.hostFailed ? "no" : (d.mode === "host" && !d.appHostTry ? "ok" : ""), text: d.hostFailed ? "not reachable in this app" : (d.mode === "host" && !d.appHostTry ? "working" : "checking") }));
+  if (inApp) dl.append(h("dt", { text: "Full access" }), yes(d.perm === "granted", "granted", String(d.perm)), h("dt", { text: "Key saved" }), yes(!!d.keySaved, "yes", d.keySaved === false ? "no" : "unknown"));
+  dl.append(h("dt", { text: "Timer" }), h("dd", { text: d.timer ? "running · " + fmtTime(d.fetchedAt) : (d.loaded ? "none · " + (d.fetchedAt ? fmtTime(d.fetchedAt) : "not checked") : "checking") }));
+  dl.append(h("dt", { text: "Time entries" }), h("dd", { text: d.records.length || d.hostList ? `${d.records.length} · ${fmtTime(d.recordsAt)} (${d.recordsFrom})` : (d.mode === "host" && d.hostListErr ? "connector has no list tool yet (install v1.1)" : "none loaded") }));
+  if (d.last) dl.append(h("dt", { text: "Last request" }), h("dd", { text: `${d.last.path.split("?")[0]} → ${d.last.result} · ${fmtTime(d.last.at)}` }));
+  if (d.err) dl.append(h("dt", { text: "Problem" }), h("dd", { class: "no", text: errText(S_EV, d.err) }));
+  const btns = h("div", { style: "display:flex;gap:6px;flex-wrap:wrap" });
+  if (d.mode === "api") btns.append(h("button", { class: "btn small", type: "button", text: "Test connection", onclick: async () => { data.ev.me = null; try { await evApiMe(); toast("Everhour OK" + (data.ev.who ? ": " + data.ev.who : "")); data.ev.err = null; } catch (e) { data.ev.err = e; toast(errText(S_EV, e)); } await evRefreshAll(); renderTimer(); } }),
+    h("button", { class: "btn small", type: "button", text: "Change key", onclick: () => { data.ev.mode = "connect"; connectOpen = true; renderTimer(); } }),
+    h("button", { class: "btn small", type: "button", text: "Disconnect", onclick: () => forgetEverhour() }));
+  if (inApp && d.perm !== "granted" && d.perm !== "unavailable") btns.append(h("button", { class: "btn small", type: "button", text: "Allow full access", onclick: async () => { await ensureFullAccess(); if (d.perm === "granted") { await ensureHome(); try { d.keySaved = await desktop.fs.exists(confPath()); } catch (e) {} if (d.keySaved) { d.mode = "api"; evRefreshAll(); } } renderTimer(); } }));
+  if (inApp && (d.perm === "denied" || d.perm === "unavailable")) btns.append(h("button", { class: "btn small", type: "button", text: "App permissions", onclick: () => desktop.permissions.manage().then(async () => { await readPerm(); renderTimer(); }).catch(() => {}) }));
+  det.append(h("summary", { "aria-label": "Everhour connection details", text: "ⓘ" }), h("div", { class: "pane" }, h("strong", { text: "Everhour connection" }), dl, btns));
+  return det;
+}
+function renderSync() {
+  const s = document.getElementById("sync"); s.replaceChildren();
+  [["Asana", data.asana], ["Email", data.email], ["Calendar", data.cal]].filter(([l]) => !((l === "Calendar" && window.NO_CALENDAR) || (l === "Email" && window.NO_EMAIL))).forEach(([l, d]) => s.append(h("span", { class: d.err ? "err" : "", text: `${l} ${d.err ? "error" : fmtTime(d.at)}` })));
+  if (data.ev.recordsAt) s.append(h("span", { text: `Everhour entries ${fmtTime(data.ev.recordsAt)}` }));
+  s.append(h("span", { text: stateLoaded ? (docRef ? "Plan saved on this computer" : "Plan saved on this device") : "Loading your plan…" }));
+}
+function renderAll() { pendingRender = false; catMemo = new Map(); renderSync(); renderTimer(); renderDays(); renderFilterChips(); renderBacklog(); renderDone(); refreshModal(); if (window.WP) WP.runRender(); }
+// Background updates (Asana, Everhour, saved data) wait while you're using a menu, typing, clicking or dragging,
+// so the page never rebuilds the thing you're interacting with. They're applied as soon as you're done.
+let pendingRender = false, pointerDown = false;
+let lastInteract = Date.now();
+["pointerdown", "keydown", "input", "change", "wheel"].forEach(t => document.addEventListener(t, () => { lastInteract = Date.now(); }, true));
+function holdUI() {
+  if (dragKey || pointerDown || pd || meetSel) return true;
+  const a = document.activeElement;
+  if (!(a && /^(SELECT|INPUT|TEXTAREA)$/.test(a.tagName) && a.closest("#days, #backlog, #modal, #timer, .filters"))) return false;
+  // A menu that simply still has focus mustn't freeze the page: only hold briefly after you last used it.
+  // A text box you're typing in holds for up to 2 minutes of inactivity.
+  const idle = Date.now() - lastInteract;
+  return a.tagName === "SELECT" || /^(checkbox|radio|button)$/.test(a.type || "") ? idle < 4000 : idle < 120000;
+}
+function bgRender() { if (holdUI()) { pendingRender = true; return; } renderAll(); }
+function flushRender() { setTimeout(() => { if (pendingRender && !holdUI()) renderAll(); }, 60); }
+document.addEventListener("pointerdown", () => { pointerDown = true; }, true);
+document.addEventListener("pointerup", () => { pointerDown = false; flushRender(); }, true);
+document.addEventListener("pointercancel", () => { pointerDown = false; flushRender(); }, true);
+document.addEventListener("focusout", flushRender, true);
+setInterval(() => { if (pendingRender) flushRender(); }, 2000);
+
+/* ---------- wiring ---------- */
+// Full refresh: today's days, Asana, emails, calendar, Everhour timer and entries.
+let lastFull = Date.now(), refreshing = false;
+async function refreshEverything(why) {
+  if (refreshing) return; refreshing = true; lastFull = Date.now();
+  try {
+    dbg && dbg("refresh: " + why);
+    DAYS = workDays(); PLAN_DAYS = planDays();
+    if (mcp) { await mcp.invalidate().catch(() => {}); startWatches(); }
+    if (data.ev.mode === "api") evRefreshAll(); else { readTimerNow().then(() => bgRender()); autoLoadTracked(true); }
+  } finally { refreshing = false; bgRender(); }
+}
+document.getElementById("refreshBtn").addEventListener("click", async e => {
+  const b = e.currentTarget; b.disabled = true; b.textContent = "Refreshing…";
+  await refreshEverything("button");
+  setTimeout(() => { b.disabled = false; b.textContent = "Refresh"; }, 1500);
+});
+// Coming back to the app (window to the front, Mac woke up, back online) catches up straight away.
+const catchUp = why => { if (document.visibilityState !== "hidden" && Date.now() - lastFull > 45000) refreshEverything(why); else bgRender(); };
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") catchUp("visible"); });
+window.addEventListener("focus", () => catchUp("focus"));
+window.addEventListener("online", () => refreshEverything("online"));
+window.addEventListener("pageshow", e => { if (e.persisted) refreshEverything("pageshow"); });
+// Sleep detector: timers stop while the Mac sleeps, so a big gap between ticks means it just woke up.
+let lastTick = Date.now();
+setInterval(() => { const now = Date.now(), gap = now - lastTick; lastTick = now; if (gap > 90000) refreshEverything("woke after " + Math.round(gap / 60000) + " min"); }, 15000);
+// Keep the current-time line, live blocks and "Today" moving every minute, even when no new data arrives.
+(function minuteTick() {
+  const ms = 60000 - (Date.now() % 60000) + 200;
+  setTimeout(() => { bgRender(); minuteTick(); }, ms);
+})();
+// Belt and braces: a full refresh every 10 minutes while the app is open.
+setInterval(() => { if (document.visibilityState !== "hidden" && Date.now() - lastFull > 600000) refreshEverything("10 min"); }, 60000);
+document.getElementById("sourceSel").addEventListener("change", e => { filt.source = e.target.value; renderBacklog(); });
+document.getElementById("impSel").addEventListener("change", e => { filt.imp = Number(e.target.value); renderBacklog(); });
+document.getElementById("sortSel").addEventListener("change", e => { filt.sort = e.target.value; renderBacklog(); });
+document.getElementById("searchBox").addEventListener("input", e => { filt.q = e.target.value; renderBacklog(); });
+document.getElementById("overlay").addEventListener("click", e => { if (e.target.id === "overlay") closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && modalKey) closeModal(); });
+const bl = document.getElementById("backlog");
+
+setInterval(() => {
+  const c = document.getElementById("clock"); if (c) c.textContent = fmtClock(timerElapsed());
+  document.querySelectorAll("[data-live]").forEach(b => { b.textContent = "■ Stop " + fmtClock(timerElapsed()).slice(0, -3); });
+  document.querySelectorAll("[data-liveshort]").forEach(b => { b.textContent = "● " + fmtClock(timerElapsed()).slice(0, -3); });
+}, 1000);
+let ticks = 0;
+setInterval(() => {
+  ticks++;
+  updateDesktopTimer();
+  const fresh = workDays(); PLAN_DAYS = planDays();
+  if (fresh.join() !== DAYS.join()) { DAYS = fresh; startWatches(); if (data.ev.mode === "api") evRecords(); renderAll(); }
+  if (data.ev.mode === "api") {
+    if (ticks % 2 === 0) evCurrent();        // timer every minute
+    if (ticks % 6 === 0) evRecords();        // time entries every 3 minutes
+  }
+}, 30000);
+
+let mcpGone = false;
+renderAll();
+(async () => {
+  let cl = window.plannerHost;
+  for (let i = 0; i < 25 && !(cl && cl.use); i++) { await new Promise(r => setTimeout(r, 200)); cl = window.plannerHost; }
+  if (!cl || !cl.use) { mcpGone = true; stateLoaded = true; renderAll(); return; }
+  const dbReady = (async () => {
+    let user = null;
+    try { [db, user] = await Promise.all([cl.use("db"), cl.use("user")]); uid = user ? await user.id() : null; } catch (e) {}
+    if (!db || !uid) { stateLoaded = true; renderSync(); return; }
+    docRef = db.collection("data/users/" + uid).doc("planner");
+    cacheRef = db.collection("data/users/" + uid).doc("everhour");
+    const timer = setTimeout(() => { if (!stateLoaded) { stateLoaded = true; toast("Your saved plan can't be reached yet. Using this device's copy."); renderAll(); } }, 10000);
+    docRef.onSnapshot(snap => {
+      if (saving || saveTimer || snap.metadata.hasPendingWrites) return;
+      dbg("snapshot plan keys=" + (snap.exists ? Object.keys((snap.data() || {}).plan || {}).length : "none"));
+      if (snap.exists) state = normState(snap.data());
+      else if (!stateLoaded && (Object.keys(state.plan).length || state.done.length || Object.keys(state.meta).length)) scheduleSave();
+      if (!snap.metadata.fromCache) clearTimeout(timer);
+      stateLoaded = true;
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      bgRender();
+    }, () => { clearTimeout(timer); stateLoaded = true; docRef = null; renderAll(); });
+  })();
+  await setupDesktop(cl);
+  await dbReady;
+  if (data.ev.mode === "api" && data.ev.recordsAt) { lastShared = ""; shareRecords(); }
+  // Inside Claude, use the time entries the Mac app last shared.
+  if (cacheRef && data.ev.mode !== "api") {
+    cacheRef.onSnapshot(snap => {
+      if (data.ev.mode === "api" || data.ev.hostList || !snap.exists) return;
+      const v = snap.data() || {};
+      data.ev.records = Array.isArray(v.records) ? v.records.filter(r => r && typeof r.id === "string" && isDate(r.date)).map(mapRecord) : [];
+      data.ev.recordsAt = Number(v.at) || 0; data.ev.recordsFrom = "from the Mac app";
+      bgRender();
+    }, () => {});
+  }
+  try { mcp = await cl.use("mcp"); } catch (e) { mcp = null; }
+  if (!mcp) { mcpGone = true; renderAll(); return; }
+  startWatches();
+  renderAll();
+  if (data.ev.mode === "host") {
+    const waitEv = setInterval(() => { if (data.ev.loaded) { clearInterval(waitEv); autoLoadTracked(); renderAll(); } }, 1000);
+  }
+})();
+</script>
+</body>
+</html>

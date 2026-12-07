@@ -1,0 +1,7 @@
+{ "id": "reminders", "name": "Reminders", "version": "1.0.0", "type": "feature", "defaultOn": true,
+  "description": "A notification a few minutes before a meeting or a planned task starts. Click it to join the call or start the timer.",
+  "ui": "ui.js",
+  "settings": [
+    { "key": "minutes", "label": "Remind me this many minutes before", "type": "select", "default": "5", "options": [ { "value": "1", "label": "1 minute" }, { "value": "2", "label": "2 minutes" }, { "value": "5", "label": "5 minutes" }, { "value": "10", "label": "10 minutes" }, { "value": "15", "label": "15 minutes" } ] },
+    { "key": "what", "label": "Remind me about", "type": "select", "default": "both", "options": [ { "value": "both", "label": "Meetings and planned tasks" }, { "value": "meetings", "label": "Meetings only" }, { "value": "tasks", "label": "Planned tasks only" } ] }
+  ] }

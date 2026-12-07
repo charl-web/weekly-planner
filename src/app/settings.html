@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Week Planner Settings</title>
+<style>
+  :root { color-scheme: light dark; --line: #8884; --muted: #888; --accent: #3f5bd8; --good: #1f9d5b; --bad: #d94848; }
+  body { font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 22px 26px 40px; }
+  h1 { font-size: 20px; margin: 0 0 4px; } p { margin: 4px 0 10px; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 14px; margin: 14px 0; }
+  legend { font-weight: 600; padding: 0 6px; }
+  label { display: block; font-size: 13px; margin: 6px 0 4px; }
+  input[type=text], input[type=password], select { font: inherit; width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: inherit; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  button { font: inherit; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  .ok { color: var(--good); } .bad { color: var(--bad); } .status { font-size: 13px; min-height: 1.2em; }
+  .mod { border-top: 1px solid var(--line); padding: 10px 0 8px; }
+  .mod:first-child { border-top: 0; }
+  .mod-h { display: flex; align-items: center; gap: 10px; }
+  .mod-h b { flex: 1; } .mod-body[hidden] { display: none; }
+  .switch { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; white-space: nowrap; }
+  .group { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 2px; }
+  code { font-size: 12px; word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>Week Planner settings</h1>
+<p class="muted">Everything here stays on this computer. Keys are encrypted with its secure storage (the Keychain on a Mac) and only sent to the service they belong to. Week Planner doesn't connect to Claude or anything you haven't switched on.</p>
+<p id="startHint" class="status" hidden>Start here: in <b>Modules</b>, open <b>Asana</b> and <b>Everhour</b>, paste your token and key, Save, then Test connection.</p>
+
+<fieldset>
+  <legend>Modules</legend>
+  <p class="muted">Every part of Week Planner is a module in one folder: switch them on or off, change their settings, install new ones or updates from a pack (.zip), or remove them.</p>
+  <div class="muted">Modules folder: <code id="modDir"></code></div>
+  <div class="row">
+    <button id="modZip" type="button">Install pack (.zip)…</button>
+    <button id="modFolderInstall" type="button">Install from folder…</button>
+    <button id="modOpen" type="button">Open folder</button>
+    <button id="modMove" type="button">Change location…</button>
+    <button id="modDefault" type="button" hidden>Use default location</button>
+  </div>
+  <div id="modStatus" class="status"></div>
+  <div id="mods"></div>
+</fieldset>
+
+<fieldset>
+  <legend>Google account</legend>
+  <p class="muted">One sign-in for every Google module you switch on (Calendar &amp; Meet, Gmail).</p>
+  <div id="gStatus" class="status"></div>
+  <div class="row">
+    <button id="gImport" type="button">Import Google client file…</button>
+    <details style="flex:1"><summary class="muted">or paste it</summary>
+      <label for="gId">Client ID</label><input id="gId" type="text" autocomplete="off">
+      <label for="gSecret">Client secret</label><input id="gSecret" type="password" autocomplete="off">
+      <div class="row"><button id="gSave" type="button">Save</button></div>
+    </details>
+  </div>
+  <div class="row"><button id="gSignIn" class="primary" type="button">Sign in with Google</button><button id="gSignOut" type="button">Sign out</button><span id="gMsg" class="status"></span></div>
+</fieldset>
+
+<fieldset>
+  <legend>General</legend>
+  <label class="switch"><input id="login" type="checkbox"> Open Week Planner when I log in to this computer</label>
+  <p class="muted" style="margin-top:10px">Backups: a copy of your plan is saved every day (the last 14 are kept).</p>
+  <div class="row">
+    <select id="backups" style="flex:1;min-width:200px"></select>
+    <button id="restore" type="button">Restore</button>
+    <button id="backupNow" type="button">Back up now</button>
+    <button id="backupFolder" type="button">Open backups</button>
+  </div>
+  <div id="genStatus" class="status"></div>
+</fieldset>
+
+<fieldset>
+  <legend>Move to another computer</legend>
+  <p class="muted">Export your plan (schedule, links, categories, completed list) and import it in Week Planner on another Mac or PC. Keys aren't included: add them again there. If your Modules folder is in a synced folder (Google Drive, Dropbox, OneDrive), point the other computer's Modules location at the same folder.</p>
+  <div class="row"><button id="exp" type="button">Export plan…</button><button id="imp" type="button">Import plan…</button><span id="moveStatus" class="status"></span></div>
+  <p class="muted" id="where"></p>
+</fieldset>
+
+<div class="row" style="justify-content:flex-end"><button id="done" class="primary" type="button">Done</button></div>
+
+<script>
+const B = window.plannerBridge;
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === "text") e.textContent = v; else if (k.startsWith("on")) e[k] = v; else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v); } e.append(...kids.flat().filter(x => x != null)); return e; }
+const clean = m => String(m || "").replace(/^Error invoking remote method '[^']+': (Error: )?/, "");
+const actMsg = {}, open = {};
+const GROUPS = { core: "Core", connector: "Connections", feature: "Features", theme: "Themes" };
+
+async function renderMods() {
+  const where = await B.invoke("modules:where");
+  $("modDir").textContent = where.dir; $("modDefault").hidden = where.isDefault;
+  const list = await B.invoke("modules:list");
+  const asana = list.find(m => m.id === "asana");
+  $("startHint").hidden = !!(asana && asana.status && asana.status.ok);
+  const box = $("mods"); box.replaceChildren();
+  let lastGroup = "";
+  for (const m of list) {
+    if (m.kind !== lastGroup) { lastGroup = m.kind; box.append(el("div", { class: "group", text: GROUPS[m.kind] || m.kind })); }
+    const tog = m.required ? el("span", { class: "muted", text: "Always on" }) : el("input", { type: "checkbox", checked: m.enabled, "aria-label": "Turn " + m.name + " on or off" });
+    if (!m.required) tog.onchange = async () => { open[m.id] = tog.checked; await B.invoke("modules:toggle", m.id, tog.checked); renderMods(); renderGoogle(); };
+    const st = m.error ? el("div", { class: "status bad", text: "Couldn't start: " + m.error }) : m.status ? el("div", { class: "status " + (m.status.ok ? "ok" : "bad"), text: m.status.text || "" }) : null;
+    const fields = m.settings.map(f => {
+      const id = "m_" + m.id + "_" + f.key;
+      const input = f.type === "select" ? el("select", { id }, ...(f.options || []).map(o => { const op = new Option(o.label || o.value, o.value); op.selected = String(o.value) === String(f.value); return op; }))
+        : el("input", { id, type: f.type === "secret" ? "password" : "text", autocomplete: "off", value: f.type === "secret" ? "" : f.value, placeholder: f.type === "secret" ? (f.isSet ? "Saved. Paste to replace" : "Paste here") : "" });
+      return el("div", {}, el("label", { for: id, text: f.label }), input, f.help ? el("div", { class: "muted", text: f.help }) : null);
+    });
+    const save = fields.length ? el("button", { type: "button", text: "Save", onclick: async () => {
+      try { for (const f of m.settings) { const v = $("m_" + m.id + "_" + f.key).value; if (f.type === "secret" && !v) continue; await B.invoke("modules:setting", m.id, f.key, v); } await B.invoke("modules:saved"); actMsg[m.id] = "Saved."; }
+      catch (e) { actMsg[m.id] = "Didn't save: " + clean(e.message); }
+      renderMods(); } }) : null;
+    const acts = m.actions.map(a => el("button", { type: "button", text: a.label, onclick: async ev => {
+      ev.target.disabled = true; $("act_" + m.id).textContent = "Working…";
+      const r = await B.invoke("modules:action", m.id, a.id); actMsg[m.id] = r.ok ? (r.text || "Done.") : ("Didn't work: " + r.error); renderMods(); } }));
+    const remove = m.required ? null : el("button", { type: "button", text: "Remove", onclick: async () => {
+      if (!confirm("Remove " + m.name + " from your Modules folder? You can install it again later.")) return;
+      const r = await B.invoke("modules:remove", m.id); $("modStatus").textContent = r.ok ? "Removed " + m.name + "." : r.error; renderMods(); } });
+    const body = el("div", { class: "mod-body", hidden: !(open[m.id] || (m.enabled && (fields.length || m.actions.length) && m.status && !m.status.ok)) },
+      m.help ? el("div", { class: "muted", style: "white-space:pre-line;margin:6px 0", text: m.help }) : null,
+      ...fields,
+      el("div", { class: "row" }, save, ...acts, remove, el("span", { id: "act_" + m.id, class: "status", text: actMsg[m.id] || "" })));
+    const more = el("button", { type: "button", text: body.hidden ? "Options" : "Hide", onclick: () => { open[m.id] = body.hidden; body.hidden = !body.hidden; more.textContent = body.hidden ? "Options" : "Hide"; } });
+    box.append(el("div", { class: "mod" },
+      el("div", { class: "mod-h" }, el("b", { text: m.name }), el("span", { class: "muted", text: m.version ? "v" + m.version : "" }), more, el("label", { class: "switch" }, tog, m.required ? "" : (m.enabled ? "On" : "Off"))),
+      el("div", { class: "muted", text: m.description }), st, body));
+  }
+}
+async function renderGoogle() {
+  const g = await B.invoke("google:status");
+  const st = $("gStatus"); st.replaceChildren();
+  st.append(el("span", { class: g.signedIn && !g.missing ? "ok" : (g.client ? "" : "muted"), text: !g.client ? "Step 1: import the Google client file (see the setup guide)." : !g.signedIn ? "Ready. Click Sign in with Google." :
+    g.missing ? "Signed in" + (g.who ? " as " + g.who : "") + ". A module you switched on needs more permission: sign in again." : "Signed in" + (g.who ? " as " + g.who : "") + "." }));
+  if (g.clientId) $("gId").value = g.clientId;
+  $("gSignIn").disabled = !g.client; $("gSignOut").hidden = !g.signedIn;
+  $("gSignIn").textContent = g.signedIn ? "Sign in with Google again" : "Sign in with Google";
+}
+async function renderGeneral() {
+  const s = await B.invoke("general:status");
+  $("login").checked = s.login;
+  $("backups").replaceChildren(...(s.backups.length ? s.backups.map(b => new Option(b.replace(/^plan-|\.json$/g, ""), b)) : [new Option("No backups yet", "")]));
+  $("restore").disabled = !s.backups.length;
+  $("where").textContent = "Your plan is saved in: " + s.dataFile + (s.keychain ? "" : " · Warning: secure storage isn't available, so keys can't be saved.");
+}
+$("modZip").onclick = async () => { const r = await B.invoke("modules:install-zip"); $("modStatus").textContent = r.ok ? "Installed: " + r.names.join(", ") + "." : (r.error || ""); renderMods(); };
+$("modFolderInstall").onclick = async () => { const r = await B.invoke("modules:install-folder"); $("modStatus").textContent = r.ok ? "Installed: " + r.names.join(", ") + "." : (r.error || ""); renderMods(); };
+$("modOpen").onclick = () => B.invoke("modules:open-folder");
+$("modMove").onclick = async () => { const r = await B.invoke("modules:move", false); $("modStatus").textContent = r.ok ? "Modules are now kept in " + r.dir : ""; renderMods(); };
+$("modDefault").onclick = async () => { const r = await B.invoke("modules:move", true); $("modStatus").textContent = r.ok ? "Back to the default location." : ""; renderMods(); };
+$("gImport").onclick = async () => { const r = await B.invoke("google:import"); $("gMsg").textContent = r.ok ? "Google client imported." : (r.error || ""); renderGoogle(); };
+$("gSave").onclick = async () => { const r = await B.invoke("google:set", $("gId").value, $("gSecret").value); $("gSecret").value = ""; $("gMsg").textContent = r.ok ? "Saved." : r.error; renderGoogle(); };
+$("gSignIn").onclick = async () => { $("gMsg").textContent = "Finish signing in in your browser…"; $("gSignIn").disabled = true;
+  const r = await B.invoke("google:signin"); $("gMsg").textContent = r.ok ? "Signed in" + (r.who ? " as " + r.who : "") + "." : ("Didn't work: " + r.error); renderGoogle(); renderMods(); };
+$("gSignOut").onclick = async () => { await B.invoke("google:signout"); $("gMsg").textContent = "Signed out."; renderGoogle(); renderMods(); };
+$("login").onchange = async () => { await B.invoke("general:login", $("login").checked); $("genStatus").textContent = $("login").checked ? "Week Planner will open when you log in." : "Won't open automatically."; };
+$("backupNow").onclick = async () => { const r = await B.invoke("backup:now"); $("genStatus").textContent = r.name ? "Saved " + r.name : "Nothing to back up yet."; renderGeneral(); };
+$("backupFolder").onclick = () => B.invoke("backup:folder");
+$("restore").onclick = async () => { const n = $("backups").value; if (!n || !confirm("Replace your current plan with the backup from " + n.replace(/^plan-|\.json$/g, "") + "? (Your current plan is backed up first.)")) return;
+  const r = await B.invoke("backup:restore", n); $("genStatus").textContent = r.ok ? "Restored. The planner has reloaded." : r.error; renderGeneral(); };
+$("exp").onclick = async () => { const r = await B.invoke("plan:export"); $("moveStatus").textContent = r.ok ? "Saved " + r.file : ""; };
+$("imp").onclick = async () => { const r = await B.invoke("plan:import"); $("moveStatus").textContent = r.ok ? "Imported. The planner has reloaded." : (r.error || ""); };
+$("done").onclick = () => B.invoke("settings:done");
+renderMods(); renderGoogle(); renderGeneral();
+</script>
+</body>
+</html>

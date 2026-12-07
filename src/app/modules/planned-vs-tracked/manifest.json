@@ -1,0 +1,3 @@
+{ "id": "planned-vs-tracked", "name": "Planned vs tracked", "version": "1.0.0", "type": "feature", "defaultOn": true,
+  "description": "Hours planned next to hours tracked, per day and for the week, by category, so you can see where your days really go.",
+  "ui": "ui.js" }

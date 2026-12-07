@@ -1,0 +1,3 @@
+{ "id": "recurring-blocks", "name": "Recurring blocks", "version": "1.0.0", "type": "feature", "defaultOn": true,
+  "description": "Time blocks that repeat on chosen weekdays (e.g. Daily Planning & Admin 07:30–08:00), placed on the timeline automatically, with a timer that tracks onto a linked task.",
+  "ui": "ui.js" }

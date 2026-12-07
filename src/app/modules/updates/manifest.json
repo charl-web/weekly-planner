@@ -1,0 +1,10 @@
+{ "id": "updates", "name": "Updates", "version": "1.0.0", "type": "core", "defaultOn": true,
+  "description": "Checks GitHub for a newer Week Planner or newer modules when the app opens, and shows an Update now button. Your keys, sign-ins and plan are kept.",
+  "help": "Updates come from the public GitHub repository below. App updates replace the app and restart it; module updates install the newer modules and restart. Nothing in your settings, keys, sign-ins, plan or backups is touched.",
+  "main": "main.js", "ui": "ui.js", "provides": ["updates"],
+  "hosts": ["https://raw.githubusercontent.com/", "https://github.com/"], "openHosts": ["github.com"],
+  "settings": [
+    { "key": "repo", "label": "GitHub repository", "type": "text", "default": "charl-web/weekly-planner" },
+    { "key": "when", "label": "Check for updates", "type": "select", "default": "start", "options": [{ "value": "start", "label": "When the app opens (and daily)" }, { "value": "off", "label": "Only when I click Check now" }] }
+  ],
+  "actions": [{ "id": "check", "label": "Check now" }] }

@@ -1,0 +1,7 @@
+{ "id": "boh-watch", "name": "Block-of-hours watch", "version": "1.0.0", "type": "feature", "defaultOn": true,
+  "description": "How much of each client's block of hours is used and left, from Everhour, with a warning when one runs low.",
+  "help": "Add each block once: the Everhour project (the client's Asana board), the hours bought and the date the block started. Used = everyone's Everhour time on that project since then. If the project has a time budget in Everhour, that budget can be used instead.",
+  "ui": "ui.js",
+  "settings": [
+    { "key": "warnAt", "label": "Warn when a block is this full", "type": "select", "default": "80", "options": [{ "value": "70", "label": "70%" }, { "value": "80", "label": "80%" }, { "value": "90", "label": "90%" }] }
+  ] }

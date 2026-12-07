@@ -1,0 +1,19 @@
+{
+  "name": "week-planner",
+  "productName": "Week Planner",
+  "version": "2.2.0",
+  "description": "Week planner: Asana and Everhour, standalone, with modules",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.6.1"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16"
+  },
+  "author": "Charl"
+}

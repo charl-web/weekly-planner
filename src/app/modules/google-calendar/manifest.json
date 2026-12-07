@@ -1,0 +1,27 @@
+{
+ "id": "google-calendar",
+ "name": "Google Calendar & Meet",
+ "version": "1.1.0",
+ "type": "connector",
+ "description": "Shows your Google Calendar on the timeline and lets you create meetings with Google Meet links and invites.",
+ "main": "service.js",
+ "provides": [
+  "Google Calendar"
+ ],
+ "hosts": [
+  "https://www.googleapis.com/calendar/v3/"
+ ],
+ "openHosts": [
+  "accounts.google.com",
+  "calendar.google.com",
+  "meet.google.com",
+  "www.google.com"
+ ],
+ "help": "Uses your Google sign-in: Settings → Google account → Sign in with Google (after switching this on).",
+ "settings": [],
+ "actions": [],
+ "googleScopes": [
+  "https://www.googleapis.com/auth/calendar.events",
+  "https://www.googleapis.com/auth/calendar.readonly"
+ ]
+}

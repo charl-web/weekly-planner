@@ -1,0 +1,3 @@
+{ "id": "shortcuts", "name": "Keyboard shortcuts", "version": "1.0.0", "type": "feature", "defaultOn": true,
+  "description": "N new task, M new meeting, T start/stop timer, / search, ← → days, . today, 1/2/3/5 days to show, R refresh, F focus view, ? help.",
+  "ui": "ui.js" }

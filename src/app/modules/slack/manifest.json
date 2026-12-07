@@ -1,0 +1,22 @@
+{
+  "id": "slack",
+  "name": "Slack",
+  "version": "1.0.0",
+  "type": "connector",
+  "description": "Adds Slack messages you react to with your chosen emoji (📌 by default) to your task list.",
+  "main": "service.js",
+  "provides": ["Slack"],
+  "hosts": ["https://slack.com/api/"],
+  "openHosts": ["slack.com"],
+  "help": "Needs a small Slack app you create once (about 5 minutes): see 'Slack module setup' in the setup guide. It can only search your messages.\nPaste its User OAuth Token (starts with xoxp-), choose the emoji, then Save.",
+  "settings": [
+    { "key": "token", "label": "User OAuth Token", "type": "secret", "help": "From your Slack app → OAuth & Permissions. Starts with xoxp-" },
+    { "key": "emoji", "label": "Emoji that adds a message to the planner", "type": "select", "default": "pushpin", "options": [
+      { "value": "pushpin", "label": "📌 pushpin" }, { "value": "round_pushpin", "label": "📍 round_pushpin" },
+      { "value": "white_check_mark", "label": "✅ white_check_mark" }, { "value": "eyes", "label": "👀 eyes" },
+      { "value": "memo", "label": "📝 memo" }, { "value": "bookmark", "label": "🔖 bookmark" },
+      { "value": "calendar", "label": "📆 calendar" }, { "value": "star", "label": "⭐ star" } ] },
+    { "key": "customEmoji", "label": "Or a custom emoji name (optional)", "type": "text", "help": "For your workspace's own emoji, e.g. planner. Leave empty to use the one above." }
+  ],
+  "actions": [ { "id": "test", "label": "Test connection" } ]
+}

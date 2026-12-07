@@ -1,0 +1,36 @@
+{
+  "app": {
+    "version": "2.2.0",
+    "notes": "Update now button, Global hotkeys, Planned vs tracked, Block-of-hours watch, Offline queue.",
+    "files": {
+      "darwin-arm64": "https://github.com/charl-web/weekly-planner/releases/download/v2.2.0/Week-Planner-Mac-Apple-chip.zip",
+      "darwin-x64": "https://github.com/charl-web/weekly-planner/releases/download/v2.2.0/Week-Planner-Mac-Intel.zip",
+      "win32-x64": "https://github.com/charl-web/weekly-planner/releases/download/v2.2.0/Week-Planner-Windows.zip"
+    }
+  },
+  "modules": {
+    "version": "2.2.0",
+    "notes": "",
+    "pack": "https://github.com/charl-web/weekly-planner/releases/download/v2.2.0/Week-Planner-Modules.zip",
+    "list": {
+      "asana": "2.0.0",
+      "boh-watch": "1.0.0",
+      "edit-time": "1.0.0",
+      "everhour": "2.1.0",
+      "focus-view": "1.0.0",
+      "global-hotkey": "1.0.0",
+      "gmail": "1.1.0",
+      "google-calendar": "1.1.0",
+      "offline-queue": "1.0.0",
+      "planned-vs-tracked": "1.0.0",
+      "planner-ui": "2.1.0",
+      "recurring-blocks": "1.0.0",
+      "reminders": "1.0.0",
+      "shortcuts": "1.0.0",
+      "slack": "1.0.0",
+      "theme": "1.0.0",
+      "timesheet-export": "1.0.0",
+      "updates": "1.0.0"
+    }
+  }
+}

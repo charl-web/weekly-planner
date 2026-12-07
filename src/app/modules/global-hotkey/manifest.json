@@ -1,0 +1,8 @@
+{ "id": "global-hotkey", "name": "Global hotkeys", "version": "1.0.0", "type": "feature", "defaultOn": true,
+  "description": "Start or stop the timer, or switch to another task, from any app without bringing the planner forward.",
+  "help": "Start/stop: stops the running timer, or starts the one planned for now (if nothing is planned, the task switcher opens).\nSwitch task: a small search box over whatever you're doing. Type, then Enter.\nKeys use Electron's format, e.g. Control+Alt+T, Command+Shift+Y, Alt+F9.",
+  "main": "main.js", "ui": "ui.js", "provides": ["hotkey"],
+  "settings": [
+    { "key": "toggleKey", "label": "Start / stop timer", "type": "text", "default": "Control+Alt+T" },
+    { "key": "switchKey", "label": "Switch task", "type": "text", "default": "Control+Alt+S" }
+  ] }

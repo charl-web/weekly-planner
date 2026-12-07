@@ -1,0 +1,32 @@
+{
+ "id": "gmail",
+ "name": "Gmail",
+ "version": "1.1.0",
+ "type": "connector",
+ "description": "Adds your unread inbox email (no Promotions or Social) to your task list. Read-only.",
+ "main": "service.js",
+ "provides": [
+  "Gmail"
+ ],
+ "hosts": [
+  "https://gmail.googleapis.com/gmail/v1/"
+ ],
+ "openHosts": [
+  "accounts.google.com",
+  "mail.google.com"
+ ],
+ "help": "Uses your Google sign-in: Settings → Google account → Sign in with Google (after switching this on). It can only read your mail, never send or change it.",
+ "settings": [
+  {
+   "key": "query",
+   "label": "Which emails",
+   "type": "text",
+   "default": "is:unread in:inbox -category:promotions -category:social",
+   "help": "A Gmail search. Leave as is for unread inbox mail."
+  }
+ ],
+ "actions": [],
+ "googleScopes": [
+  "https://www.googleapis.com/auth/gmail.readonly"
+ ]
+}
