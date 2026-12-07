@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week Planner: plan your week, track your time</title>
+<meta name="description" content="A desktop planner for your week: Asana tasks, Everhour timer, Google Calendar meetings and Slack, on one timeline. Runs on your own computer. Free for Mac and Windows.">
+<meta property="og:title" content="Week Planner">
+<meta property="og:description" content="Asana tasks, Everhour timer, Google Calendar and Slack on one timeline. Free for Mac and Windows.">
+<style>
+:root{--bg:#f7f6f3;--surface:#fff;--ink:#1d1d1f;--muted:#64646b;--line:#e4e2dc;--accent:#2f6fec;--accent-ink:#fff;--soft:#eaf0fd;
+  --c1:#2f6fec;--c2:#18a06b;--c3:#e08a1e;--c4:#8a5cf6;--c5:#e05d7a;--shadow:0 10px 30px rgba(20,20,40,.08);--r:16px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#121214;--surface:#1b1b1f;--ink:#f2f2f4;--muted:#a0a0a8;--line:#2c2c32;--soft:#1d2a44;--shadow:0 10px 30px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+nav.top{position:sticky;top:0;z-index:10;backdrop-filter:saturate(1.6) blur(12px);background:color-mix(in srgb,var(--bg) 80%,transparent);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:22px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink)}
+.logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--c1),var(--c4));display:grid;place-items:center;color:#fff;font-size:15px}
+nav.top .links{display:flex;gap:18px;margin-left:auto;font-size:14px}nav.top .links a{color:var(--muted)}
+@media(max-width:720px){nav.top .links{display:none}}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:11px;font-weight:600;font-size:15px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none!important}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.small{padding:7px 12px;font-size:13px;border-radius:9px}
+.btn:hover{filter:brightness(1.05)}
+header.hero{padding:72px 0 40px}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.pill{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:5px 12px;border-radius:999px}
+.pill b{color:var(--ink)}
+h1{font-size:clamp(36px,5vw,56px);line-height:1.05;letter-spacing:-.025em;margin:18px 0 16px}
+h1 span{background:linear-gradient(90deg,var(--c1),var(--c4));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:19px;color:var(--muted);max-width:560px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 10px}
+.fine{font-size:13px;color:var(--muted)}
+/* planner mock */
+.mock{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.mock .bar{display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:center}
+.mock .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.mock .bar span{margin-left:10px;font-size:12px;color:var(--muted)}
+.mock .timer{margin-left:auto;font:600 12px ui-monospace,Menlo,monospace;color:var(--c2);background:color-mix(in srgb,var(--c2) 12%,transparent);padding:3px 8px;border-radius:6px}
+.days{display:grid;grid-template-columns:44px repeat(3,1fr);gap:0}
+.days .hd{font-size:12px;font-weight:600;padding:10px 8px;border-bottom:1px solid var(--line)}
+.days .hd small{display:block;font-weight:400;color:var(--muted)}
+.col{position:relative;height:300px;border-left:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 49px,var(--line) 49px,var(--line) 50px)}
+.hours{position:relative;height:300px;font-size:10px;color:var(--muted)}
+.hours div{position:absolute;right:6px}
+.ev{position:absolute;left:6px;right:6px;border-radius:8px;padding:5px 7px;font-size:11px;line-height:1.25;color:var(--ink);border-left:3px solid;overflow:hidden}
+.ev small{display:block;color:var(--muted)}
+.now{position:absolute;left:0;right:0;height:2px;background:#e5484d}.now:before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#e5484d}
+section{padding:64px 0}
+section h2{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.02em;margin:0 0 8px}
+section .sub{color:var(--muted);margin:0 0 30px;max-width:680px}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:900px){.g3{grid-template-columns:1fr 1fr}}@media(max-width:620px){.g3,.g2{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.card h3{margin:10px 0 6px;font-size:17px}.card p{margin:0;color:var(--muted);font-size:15px}
+.ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px;background:var(--soft)}
+.feat{display:flex;flex-direction:column;gap:6px}
+.feat .top{display:flex;align-items:center;gap:8px}
+.feat .v{margin-left:auto;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.feat h3{margin:0;font-size:15.5px}.feat p{font-size:14px}
+.feat .more{font-size:13px;margin-top:auto;padding-top:6px}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--accent)}
+.tag.off{background:color-mix(in srgb,var(--c3) 14%,transparent);color:var(--c3)}
+.group-h{display:flex;align-items:baseline;gap:10px;margin:34px 0 12px}.group-h h3{margin:0;font-size:18px}.group-h span{color:var(--muted);font-size:14px}
+.dl{display:flex;flex-direction:column;gap:12px;position:relative}
+.dl.rec{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.dl .rec-badge{position:absolute;top:-11px;right:16px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;display:none}
+.dl.rec .rec-badge{display:block}
+.dl .os{font-size:28px}.dl h3{margin:0}.dl p{font-size:14px}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent);list-style:none}summary::-webkit-details-marker{display:none}
+summary:before{content:"▸ ";}details[open] summary:before{content:"▾ "}
+details ol{margin:10px 0 4px;padding-left:20px;font-size:14px;color:var(--muted)}details li{margin:4px 0}
+code,pre{font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap;word-break:break-all;margin:8px 0;position:relative}
+.copy{position:absolute;top:6px;right:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+td .d{color:var(--muted)}
+.tablewrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:auto}
+.steps{counter-reset:s}.step{display:flex;gap:16px;align-items:flex-start}
+.step:before{counter-increment:s;content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700}
+.step h3{margin:3px 0 4px;font-size:16px}.step p{margin:0;color:var(--muted);font-size:15px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+.faq summary{color:var(--ink);font-size:15.5px}.faq p{color:var(--muted);margin:8px 0 0;font-size:15px}
+footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between}
+.muted{color:var(--muted)}.center{text-align:center}
+.status{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <a class="brand" href="#"><div class="logo">▦</div>Week Planner</a>
+  <div class="links"><a href="#features">Features</a><a href="#download">Download</a><a href="#modules">Modules</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a></div>
+  <a class="btn small primary" href="#download">Download</a>
+</div></nav>
+
+<header class="hero"><div class="wrap hero-grid">
+  <div>
+    <span class="pill">Latest version <b id="ver">2.2.0</b> · Free for Mac &amp; Windows</span>
+    <h1>Plan your week.<br><span>Track it in one click.</span></h1>
+    <p class="lead">Your Asana tasks, Everhour timer, Google Calendar meetings and Slack, on one timeline. Drag tasks into your day, press ▶ to track time, and see where your hours really go.</p>
+    <div class="cta" id="heroCta">
+      <a class="btn primary" href="#download">Download for free</a>
+      <a class="btn" href="#features">See what it does</a>
+    </div>
+    <p class="fine">Runs on your own computer. No AI, no subscription, no account with us.</p>
+  </div>
+  <div class="mock" aria-label="Illustration of the planner">
+    <div class="bar"><i></i><i></i><i></i><span>Week Planner · This week</span><span class="timer">▶ Client site fixes · 1:14:32</span></div>
+    <div class="days">
+      <div></div><div class="hd">Mon 7<small>6:30 planned · 5:10 tracked</small></div><div class="hd">Tue 8<small>5:45 planned</small></div><div class="hd">Wed 9<small>4:00 planned</small></div>
+      <div class="hours"><div style="top:0">08:00</div><div style="top:50px">09:00</div><div style="top:100px">10:00</div><div style="top:150px">11:00</div><div style="top:200px">12:00</div><div style="top:250px">13:00</div></div>
+      <div class="col">
+        <div class="ev" style="top:2px;height:22px;background:color-mix(in srgb,var(--c4) 14%,var(--surface));border-color:var(--c4)">Daily stand-up</div>
+        <div class="ev" style="top:28px;height:70px;background:color-mix(in srgb,var(--c1) 14%,var(--surface));border-color:var(--c1)">Client site fixes<small>Maintenance · ▶ tracking</small></div>
+        <div class="ev" style="top:104px;height:44px;background:color-mix(in srgb,var(--c2) 14%,var(--surface));border-color:var(--c2)">Quote follow-up email<small>Ad Hoc · 📧</small></div>
+        <div class="ev" style="top:155px;height:62px;background:color-mix(in srgb,var(--c3) 14%,var(--surface));border-color:var(--c3)">New homepage build<small>Site Project</small></div>
+        <div class="now" style="top:74px"></div>
+      </div>
+      <div class="col">
+        <div class="ev" style="top:2px;height:22px;background:color-mix(in srgb,var(--c4) 14%,var(--surface));border-color:var(--c4)">Daily stand-up</div>
+        <div class="ev" style="top:52px;height:46px;background:color-mix(in srgb,var(--c5) 14%,var(--surface));border-color:var(--c5)">Client call<small>Google Meet · Join</small></div>
+        <div class="ev" style="top:104px;height:96px;background:color-mix(in srgb,var(--c3) 14%,var(--surface));border-color:var(--c3)">New homepage build<small>Site Project</small></div>
+      </div>
+      <div class="col">
+        <div class="ev" style="top:2px;height:22px;background:color-mix(in srgb,var(--c4) 14%,var(--surface));border-color:var(--c4)">Daily stand-up</div>
+        <div class="ev" style="top:78px;height:44px;background:color-mix(in srgb,var(--c2) 14%,var(--surface));border-color:var(--c2)">📌 From Slack: banner tweak<small>Ad Hoc</small></div>
+        <div class="ev" style="top:155px;height:46px;background:color-mix(in srgb,var(--c1) 14%,var(--surface));border-color:var(--c1)">Plugin updates<small>Maintenance</small></div>
+      </div>
+    </div>
+  </div>
+</div></header>
+
+<section id="why" style="padding-top:20px"><div class="wrap">
+  <div class="grid g3">
+    <div class="card"><div class="ic">🗓️</div><h3>One timeline for everything</h3><p>Asana tasks, calendar meetings, emails and Slack messages you've picked, side by side. Drag to plan, stretch to resize.</p></div>
+    <div class="card"><div class="ic">⏱️</div><h3>Track time without thinking</h3><p>Press ▶ on anything, or a hotkey from any app. Meetings track onto the right task. Offline? It catches up when you're back.</p></div>
+    <div class="card"><div class="ic">📊</div><h3>See where the hours went</h3><p>Planned vs tracked by category, block-of-hours warnings per client, and a timesheet for Excel in two clicks.</p></div>
+  </div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <h2>Everything it can do</h2>
+  <p class="sub">Week Planner is a small app plus modules. Switch modules on or off, and new ones arrive with updates. <span class="status" id="featStatus">This list updates itself from the latest release.</span></p>
+  <div id="featList"></div>
+</div></section>
+
+<section id="download" style="background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
+  <h2>Download</h2>
+  <p class="sub">Free. Pick your computer. It takes about five minutes to install and connect. After that, it updates itself.</p>
+  <div class="grid g3">
+    <div class="card dl" id="dl-mac-arm"><span class="rec-badge">Your computer</span>
+      <div class="os"></div><h3>Mac with an Apple chip</h3><p>M1, M2, M3, M4 and newer. macOS 12 or later.</p>
+      <a class="btn primary" href="https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-Mac-Apple-chip.zip">Download for Apple chip</a>
+      <details><summary>Read more: how to install</summary><ol>
+        <li>Unzip the download (Safari does this by itself).</li>
+        <li>Drag <b>Week Planner.app</b> into <b>Applications</b>.</li>
+        <li>Open <b>Terminal</b>, paste this and press Return (once only):<pre><button class="btn small copy" type="button">Copy</button>xattr -cr "/Applications/Week Planner.app" &amp;&amp; codesign --force --deep --sign - "/Applications/Week Planner.app"</pre></li>
+        <li>Open Week Planner. Settings opens; paste your Asana token and Everhour key.</li>
+      </ol><a href="install-mac-apple-chip.html">Full guide and troubleshooting →</a></details>
+    </div>
+    <div class="card dl" id="dl-mac-intel"><span class="rec-badge">Your computer</span>
+      <div class="os"></div><h3>Mac with an Intel processor</h3><p>Older Macs (2020 and before). macOS 11 or later.</p>
+      <a class="btn primary" href="https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-Mac-Intel.zip">Download for Intel Mac</a>
+      <details><summary>Read more: how to install</summary><ol>
+        <li>Unzip the download.</li>
+        <li>Drag <b>Week Planner.app</b> into <b>Applications</b>.</li>
+        <li>Open <b>Terminal</b>, paste this and press Return (once only):<pre><button class="btn small copy" type="button">Copy</button>xattr -cr "/Applications/Week Planner.app" &amp;&amp; codesign --force --deep --sign - "/Applications/Week Planner.app"</pre></li>
+        <li>Open Week Planner and add your keys.</li>
+      </ol><a href="install-mac-intel.html">Full guide and troubleshooting →</a></details>
+    </div>
+    <div class="card dl" id="dl-win"><span class="rec-badge">Your computer</span>
+      <div class="os">⊞</div><h3>Windows</h3><p>Windows 10 or 11, 64-bit. No admin rights needed.</p>
+      <a class="btn primary" href="https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-Windows.zip">Download for Windows</a>
+      <details><summary>Read more: how to install</summary><ol>
+        <li>Right-click the zip → <b>Extract All…</b></li>
+        <li>Move the files into <code>%LOCALAPPDATA%\Programs\Week Planner</code> (not Program Files, so updates work).</li>
+        <li>Double-click <b>Week Planner.exe</b>. If Windows warns you, click <b>More info → Run anyway</b> (once).</li>
+        <li>Pin it to Start, then add your keys in Settings.</li>
+      </ol><a href="install-windows.html">Full guide and troubleshooting →</a></details>
+    </div>
+  </div>
+  <p class="fine" style="margin-top:18px"><b>Which Mac do I have?</b> Apple menu  → About This Mac. "Chip: Apple M…" means Apple chip; "Processor: Intel" means Intel. · All versions: <a href="https://github.com/charl-web/weekly-planner/releases">releases</a> · <a href="updating.html">How updates work</a></p>
+</div></section>
+
+<section id="setup"><div class="wrap">
+  <h2>Getting set up</h2>
+  <p class="sub">You only need the first two. The rest are optional and can be added any time.</p>
+  <div class="grid g2">
+    <div class="steps grid" style="gap:22px">
+      <div class="step"><div><h3>Install the app</h3><p>Download above and follow the short steps for your computer.</p></div></div>
+      <div class="step"><div><h3>Connect Asana</h3><p>Create a personal access token in Asana and paste it in. <a href="modules/asana.html">Steps</a></p></div></div>
+      <div class="step"><div><h3>Connect Everhour</h3><p>Copy your API key from your Everhour profile. <a href="modules/everhour.html">Steps</a></p></div></div>
+      <div class="step"><div><h3>Optional: Google and Slack</h3><p>Meetings, Meet links and email via a one-off <a href="google-sign-in.html">Google sign-in setup</a>; Slack messages you 📌 via a <a href="modules/slack.html">Slack token</a>.</p></div></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Good to know</h3>
+      <p>• Updates arrive by themselves: click <b>Update now</b> when the bar appears. Your keys and plan stay.<br>
+      • Your plan is backed up every day (last 14 kept).<br>
+      • Moving computer? Export your plan and import it on the new one.<br>
+      • Shortcuts: <b>T</b> start/stop timer, <b>F</b> focus view, <b>?</b> all keys. From any app: <b>⌃⌥T</b> / <b>Ctrl+Alt+T</b>.</p>
+      <p style="margin-top:12px"><a href="your-data.html">Your data, backups and moving computers →</a></p>
+    </div>
+  </div>
+</div></section>
+
+<section id="modules" style="padding-top:20px"><div class="wrap">
+  <h2>Module downloads</h2>
+  <p class="sub">All modules come with the app. Download one only to reinstall it or update it by hand: <b>Settings → Modules → Install pack (.zip)…</b></p>
+  <p><a class="btn" href="https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-Modules.zip">⬇ All modules in one pack</a></p>
+  <div class="tablewrap"><table><thead><tr><th>Module</th><th>What it does</th><th>Version</th><th></th></tr></thead><tbody id="modTable"></tbody></table></div>
+  <p class="fine" style="margin-top:12px">Want to build your own module? <a href="modules.html">How modules work</a>.</p>
+</div></section>
+
+<section id="privacy" style="background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
+  <h2>Private by design</h2>
+  <p class="sub">Week Planner is a normal desktop app. There's no server of ours in between.</p>
+  <div class="grid g3">
+    <div class="card"><div class="ic">💻</div><h3>Stays on your computer</h3><p>Your plan, settings and backups live in the app's own folder. Nothing is sent to us.</p></div>
+    <div class="card"><div class="ic">🔒</div><h3>Keys are encrypted</h3><p>Tokens are locked with your computer's keychain and only sent to the service they belong to.</p></div>
+    <div class="card"><div class="ic">🚧</div><h3>Locked-down network</h3><p>The app can only reach the services you switch on (and GitHub for updates). Everything else is blocked.</p></div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap faq">
+  <h2>Questions</h2>
+  <details><summary>Does it use AI or Claude?</summary><p>No. Week Planner doesn't connect to Claude or any other AI. It talks only to Asana, Everhour, and Google, Slack or GitHub if you switch those on.</p></details>
+  <details><summary>Does it cost anything?</summary><p>No. The app is free, and so are the Asana, Everhour, Google and Slack connections it uses with your existing accounts.</p></details>
+  <details><summary>Why does my Mac need the Terminal step?</summary><p>The app isn't signed with a paid Apple developer certificate. The one-line command tells your Mac you trust it. Updates sign themselves after that.</p></details>
+  <details><summary>Will an update log me out?</summary><p>No. Keys, sign-ins, your plan and settings are kept. On a Mac you may be asked once for your Mac password after an app update; click <b>Always Allow</b>.</p></details>
+  <details><summary>Does changing a task's length change Asana?</summary><p>No. Planning and resizing only change your own plan. Ticking a task off completes it in Asana.</p></details>
+  <details><summary>What if I'm offline?</summary><p>Starting and stopping the timer and ticking tasks off still work. They're sent when you're back online, with the time put on the right task.</p></details>
+</div></section>
+
+<footer><div class="wrap">
+  <div><b style="color:var(--ink)">Week Planner</b> · <span id="ver2">2.2.0</span> · <a href="https://github.com/charl-web/weekly-planner/blob/main/CHANGELOG.md">What's new</a></div>
+  <div><a href="https://github.com/charl-web/weekly-planner">Source on GitHub</a> · <a href="https://github.com/charl-web/weekly-planner/releases">All releases</a> · <a href="https://github.com/charl-web/weekly-planner/issues">Report a problem</a></div>
+</div></footer>
+
+<script>
+(() => {
+  const REPO = "charl-web/weekly-planner", RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
+  const DL = id => "https://github.com/" + REPO + "/releases/latest/download/Week-Planner-module-" + id + ".zip";
+  const GROUPS = [["connector", "Connections", "Bring your work in"], ["feature", "Features", "Plan, track and review"], ["core", "Core", "Always there"], ["theme", "Looks", "Make it yours"]];
+  const ICON = { asana: "✅", everhour: "⏱️", "google-calendar": "🗓️", gmail: "📧", slack: "📌", reminders: "🔔", "recurring-blocks": "🔁", "focus-view": "🎯",
+    "timesheet-export": "📄", "edit-time": "✏️", shortcuts: "⌨️", "global-hotkey": "⚡", "planned-vs-tracked": "📊", "boh-watch": "⏳", "offline-queue": "📶",
+    theme: "🎨", "planner-ui": "▦", updates: "🔄" };
+  // Snapshot used if GitHub can't be reached; the live list replaces it.
+  const SNAP = {"version": "2.2.0", "modules": [{"id": "asana", "name": "Asana", "version": "2.0.0", "type": "connector", "description": "Your open Asana tasks in the planner; complete, reopen and create tasks.", "defaultOn": true, "required": null}, {"id": "boh-watch", "name": "Block-of-hours watch", "version": "1.0.0", "type": "feature", "description": "How much of each client's block of hours is used and left, from Everhour, with a warning when one runs low.", "defaultOn": true, "required": null}, {"id": "edit-time", "name": "Edit Everhour time", "version": "1.0.0", "type": "feature", "description": "Correct the time tracked on a task for any day (for example after forgetting to stop the timer).", "defaultOn": true, "required": null}, {"id": "everhour", "name": "Everhour", "version": "2.1.0", "type": "connector", "description": "Timer, tracked time and adding or correcting time, direct to Everhour.", "defaultOn": true, "required": null}, {"id": "focus-view", "name": "Today focus view", "version": "1.0.0", "type": "feature", "description": "A small always-on-top window showing what's on now and next, the running timer, and one-click start or stop.", "defaultOn": true, "required": null}, {"id": "global-hotkey", "name": "Global hotkeys", "version": "1.0.0", "type": "feature", "description": "Start or stop the timer, or switch to another task, from any app without bringing the planner forward.", "defaultOn": true, "required": null}, {"id": "gmail", "name": "Gmail", "version": "1.1.0", "type": "connector", "description": "Adds your unread inbox email (no Promotions or Social) to your task list. Read-only.", "defaultOn": null, "required": null}, {"id": "google-calendar", "name": "Google Calendar & Meet", "version": "1.1.0", "type": "connector", "description": "Shows your Google Calendar on the timeline and lets you create meetings with Google Meet links and invites.", "defaultOn": null, "required": null}, {"id": "offline-queue", "name": "Offline queue", "version": "1.0.0", "type": "feature", "description": "Timer starts and stops and task completions made while offline are saved and sent when you're back online, with the right times.", "defaultOn": true, "required": null}, {"id": "planned-vs-tracked", "name": "Planned vs tracked", "version": "1.0.0", "type": "feature", "description": "Hours planned next to hours tracked, per day and for the week, by category, so you can see where your days really go.", "defaultOn": true, "required": null}, {"id": "planner-ui", "name": "Planner screen", "version": "2.1.0", "type": "core", "description": "The planner itself: timeline, task list, categories, links and timer. Updated by installing a newer pack.", "defaultOn": null, "required": true}, {"id": "recurring-blocks", "name": "Recurring blocks", "version": "1.0.0", "type": "feature", "description": "Time blocks that repeat on chosen weekdays (e.g. Daily Planning & Admin 07:30–08:00), placed on the timeline automatically, with a timer that tracks onto a linked task.", "defaultOn": true, "required": null}, {"id": "reminders", "name": "Reminders", "version": "1.0.0", "type": "feature", "description": "A notification a few minutes before a meeting or a planned task starts. Click it to join the call or start the timer.", "defaultOn": true, "required": null}, {"id": "shortcuts", "name": "Keyboard shortcuts", "version": "1.0.0", "type": "feature", "description": "N new task, M new meeting, T start/stop timer, / search, ← → days, . today, 1/2/3/5 days to show, R refresh, F focus view, ? help.", "defaultOn": true, "required": null}, {"id": "slack", "name": "Slack", "version": "1.0.0", "type": "connector", "description": "Adds Slack messages you react to with your chosen emoji (📌 by default) to your task list.", "defaultOn": null, "required": null}, {"id": "theme", "name": "Theme", "version": "1.0.0", "type": "theme", "description": "Light, dark or follow the computer; accent colour; compact or comfortable spacing.", "defaultOn": true, "required": null}, {"id": "timesheet-export", "name": "Timesheet export", "version": "1.0.0", "type": "feature", "description": "Export tracked time (from Everhour) per day, task, project and category as a CSV that opens in Excel, with totals.", "defaultOn": true, "required": null}, {"id": "updates", "name": "Updates", "version": "1.0.0", "type": "core", "description": "Checks GitHub for a newer Week Planner or newer modules when the app opens, and shows an Update now button. Your keys, sign-ins and plan are kept.", "defaultOn": true, "required": null}]};
+  const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+  function render(mods, version) {
+    if (version) { document.getElementById("ver").textContent = version; document.getElementById("ver2").textContent = version; }
+    const list = document.getElementById("featList"); list.replaceChildren();
+    for (const [type, title, sub] of GROUPS) {
+      const ms = mods.filter(m => m.type === type); if (!ms.length) continue;
+      const h = el("div", "group-h"); h.append(el("h3", "", title), el("span", "", sub)); list.append(h);
+      const g = el("div", "grid g3");
+      for (const m of ms) {
+        const c = el("div", "card feat"), top = el("div", "top");
+        top.append(el("div", "ic", ICON[m.id] || "◆"), el("h3", "", m.name), el("span", "v", "v" + m.version)); c.append(top);
+        c.append(el("p", "", m.description || ""));
+        const tags = el("div"); tags.style.cssText = "display:flex;gap:6px;flex-wrap:wrap";
+        if (m.required) tags.append(el("span", "tag", "Always on")); else if (m.defaultOn) tags.append(el("span", "tag", "On from the start")); else tags.append(el("span", "tag off", "Switch on when you need it"));
+        c.append(tags);
+        const a = el("a", "more", "Guide →"); a.href = "modules/" + m.id + ".html"; c.append(a);
+        g.append(c);
+      }
+      list.append(g);
+    }
+    const tb = document.getElementById("modTable"); tb.replaceChildren();
+    for (const [type] of GROUPS) for (const m of mods.filter(x => x.type === type)) {
+      const tr = el("tr"), n = el("td"); n.append(el("b", "", m.name));
+      const d = el("td", "d", m.description || ""), v = el("td", "", m.version), l = el("td");
+      const a1 = el("a", "", "Download"); a1.href = DL(m.id); const a2 = el("a", "", "Guide"); a2.href = "modules/" + m.id + ".html";
+      l.append(a1, document.createTextNode(" · "), a2); l.style.whiteSpace = "nowrap";
+      tr.append(n, d, v, l); tb.append(tr);
+    }
+  }
+  render(SNAP.modules, SNAP.version);
+  (async () => {
+    try {
+      const L = await (await fetch(RAW + "latest.json", { cache: "no-store" })).json();
+      const ids = Object.keys((L.modules && L.modules.list) || {});
+      const mods = (await Promise.all(ids.map(id => fetch(RAW + "src/app/modules/" + id + "/manifest.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)))).filter(Boolean);
+      if (mods.length) { render(mods, L.app && L.app.version); document.getElementById("featStatus").textContent = "Live from the latest release · " + mods.length + " modules."; }
+    } catch (e) { /* keep the snapshot */ }
+  })();
+  // Highlight the right download for this computer.
+  (function () {
+    const ua = navigator.userAgent; let pick = null;
+    if (/Windows/i.test(ua)) pick = "dl-win";
+    else if (/Macintosh|Mac OS X/i.test(ua)) {
+      try { const gl = document.createElement("canvas").getContext("webgl"); const x = gl && gl.getExtension("WEBGL_debug_renderer_info");
+        const r = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : ""; if (/Apple M\d/i.test(r)) pick = "dl-mac-arm"; else if (/Intel|AMD|Radeon/i.test(r)) pick = "dl-mac-intel"; } catch (e) {}
+    }
+    if (pick) { const c = document.getElementById(pick); c.classList.add("rec"); const b = c.querySelector(".btn.primary");
+      const cta = document.querySelector("#heroCta .btn.primary"); cta.href = b.href; cta.textContent = b.textContent; }
+  })();
+  for (const b of document.querySelectorAll(".copy")) b.onclick = () => {
+    const t = b.parentElement.textContent.replace(/^Copy(ied)?/, "").trim();
+    navigator.clipboard.writeText(t).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); });
+  };
+})();
+</script>
+</body>
+</html>

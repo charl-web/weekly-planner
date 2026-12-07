@@ -65,8 +65,11 @@ module.exports = function (ctx) {
       }
     })(tmp, 0);
     const done = [];
+    const have = installed();
     for (const id of ids) {
       if (!found[id]) continue;
+      let v = "0"; try { v = JSON.parse(fs.readFileSync(path.join(found[id], "manifest.json"), "utf8")).version; } catch (e) {}
+      if (have[id] && verNum(v) <= verNum(have[id])) continue;   // the pack doesn't have a newer copy yet
       const dest = path.join(modulesDir, id), old = dest + ".old-" + Date.now();
       if (fs.existsSync(dest)) fs.renameSync(dest, old);
       try { fs.cpSync(found[id], dest, { recursive: true }); fs.rmSync(old, { recursive: true, force: true }); done.push(id); }
@@ -138,10 +141,22 @@ start "" "${path.join(dir, exe)}"\r
       async open_page() { if (repoOk()) shell.openExternal(`https://github.com/${repo}/releases/latest`); return { ok: true }; }
     },
     actions: {
+      async update() {   // the same as Update now in the planner, for when the bar isn't showing
+        if (busy) throw ctx.error("An update is already running.");
+        busy = true;
+        try {
+          const r = await check();
+          if (r.app) { await updateApp(r.L); return { text: "Downloading Week Planner " + r.app.version + ". The app closes and reopens by itself when it's ready." }; }
+          if (!r.modules.length) return { text: "Already up to date (Week Planner " + r.current + ")." };
+          const done = await updateModules(r.L, r.modules.map(x => x.id));
+          if (!TESTING) setTimeout(() => { app.relaunch(); app.quit(); }, 1500);
+          return { text: "Updated " + done.join(", ") + ". Restarting…" };
+        } finally { busy = false; }
+      },
       async check() {
         const r = await check();
-        if (r.app) return { ok: true, text: "Week Planner " + r.app.version + " is available (you have " + r.current + "). Use Update now in the planner." };
-        if (r.modules.length) return { ok: true, text: r.modules.length + " module update" + (r.modules.length === 1 ? "" : "s") + " available: " + r.modules.map(m => m.id + " " + m.version).join(", ") + ". Use Update now in the planner." };
+        if (r.app) return { ok: true, text: "Week Planner " + r.app.version + " is available (you have " + r.current + "). Click Update now (here, or in the planner)." };
+        if (r.modules.length) return { ok: true, text: r.modules.length + " module update" + (r.modules.length === 1 ? "" : "s") + " available: " + r.modules.map(m => m.id + " " + m.version).join(", ") + ". Click Update now (here, or in the planner)." };
         return { ok: true, text: "Up to date (Week Planner " + r.current + ")." };
       }
     },
