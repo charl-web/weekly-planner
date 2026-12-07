@@ -8,7 +8,7 @@ Sends a notification a few minutes before a meeting or a planned task starts. Cl
 **It comes with the app** and is switched on at first, so normally there's nothing to install.
 
 To install it again (after removing it) or install a newer copy by hand:
-1. Download [Week-Planner-module-reminders.zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-reminders.zip).
+1. Download [Week-Planner-module-reminders.zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-reminders.zip).
 2. In Week Planner open **Settings** (Mac ⌘, · Windows Ctrl+,) → **Modules**.
 3. Click **Install pack (.zip)…** and choose the zip. The module appears in the list and the planner reloads.
 

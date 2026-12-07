@@ -23,4 +23,7 @@ done
               && zip -qry9 "$OUT/Week-Planner-Windows.zip" "Week Planner-win32-x64")
 (cd "$APP" && zip -qr9 "$OUT/Week-Planner-Modules.zip" modules)
 (cd "$APP/modules" && for id in */; do id="${id%/}"; zip -qr9 "$OUT/Week-Planner-module-$id.zip" "$id"; done)
-echo "Done: $OUT"
+# Module packs served straight from the repository (module updates need no release).
+mkdir -p "$ROOT/packs"; rm -f "$ROOT/packs/"Week-Planner-Module*.zip "$ROOT/packs/"Week-Planner-module-*.zip
+cp "$OUT/Week-Planner-Modules.zip" "$OUT/"Week-Planner-module-*.zip "$ROOT/packs/"
+echo "Done: $OUT (and packs/)"

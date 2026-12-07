@@ -20,6 +20,11 @@ module.exports = function (ctx) {
         const q = new URLSearchParams({ timeMin: toISO(args.startTime), timeMax: toISO(args.endTime), singleEvents: "true", orderBy: "startTime", maxResults: String(Math.min(250, Number(args.pageSize) || 250)) });
         return { events: ((await api("GET", "/calendars/primary/events?" + q.toString())).items || []).map(plain) };
       },
+      // One meeting by its id, including cancelled ones (used to tell a moved meeting from a cancelled one).
+      async get_event(args) {
+        if (typeof args.id !== "string" || !/^[A-Za-z0-9_@.-]{1,200}$/.test(args.id)) throw ctx.error("bad meeting id");
+        return plain(await api("GET", "/calendars/primary/events/" + encodeURIComponent(args.id)));
+      },
       async create_event(args) {
         if (!args.summary || !args.startTime || !args.endTime) throw ctx.error("a meeting needs a title, start and end.");
         const body = { summary: String(args.summary).slice(0, 500), start: { dateTime: args.startTime, timeZone: tz() }, end: { dateTime: args.endTime, timeZone: tz() } };

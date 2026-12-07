@@ -1,0 +1,17 @@
+{
+  "id": "ask-claude",
+  "name": "Ask Claude",
+  "version": "1.0.0",
+  "type": "feature",
+  "defaultOn": false,
+  "description": "An Ask Claude button: pick a prompt (Plan my day, Work on a task…), check it, and it opens in Claude with your plan filled in. Nothing runs or is sent until you press it.",
+  "help": "Uses your own Claude account (the Claude desktop app or claude.ai). Week Planner never contacts Claude itself: it only opens Claude with the text you see, and you press send there. Turn this module off and nothing about Claude remains.",
+  "main": "main.js",
+  "ui": "ui.js",
+  "provides": ["ask-claude"],
+  "settings": [
+    { "key": "openIn", "label": "Open in", "type": "select", "default": "app", "options": [
+      { "value": "app", "label": "The Claude desktop app (browser if it isn't installed)" },
+      { "value": "web", "label": "claude.ai in my browser" } ] }
+  ]
+}

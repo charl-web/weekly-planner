@@ -22,6 +22,12 @@ When the app opens (and once a day while it's open) it checks [`latest.json`](..
 Nothing is changed: the bar says what went wrong and you can **Try again**. On a Mac, if signing the new version fails, the old version simply opens again.
 
 ## For whoever publishes updates
-1. Raise the version numbers (app in `src/app/package.json`; a module in its `manifest.json`).
-2. Build (see [building.md](building.md)) and create a GitHub release tagged `vX.Y.Z` with the files named exactly as in the Download and Modules tables.
-3. Update [`latest.json`](../latest.json): `app.version`, the three download links, and the module versions. Users get the update the next time the app checks.
+**Module updates (no GitHub release needed):**
+1. Raise the module's `version` in its `manifest.json`.
+2. Rebuild the zips in [`packs/`](../packs): the full `Week-Planner-Modules.zip` and the module's own zip (see [building.md](building.md)).
+3. Update the module versions under `modules.list` in [`latest.json`](../latest.json) and push. Everyone gets **Update now** the next time their app checks.
+
+**App updates (a GitHub release):**
+1. Raise the version in `src/app/package.json` and build (see [building.md](building.md)).
+2. Create a GitHub release tagged `vX.Y.Z` (not a pre-release) with the three app zips named as in the Download table.
+3. Update `app.version` and the three links under `app.files` in `latest.json` and push.

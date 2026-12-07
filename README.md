@@ -1,6 +1,6 @@
 # Week Planner
 
-A desktop planner for your week: your **Asana** tasks and **Everhour** timer side by side on a timeline, with your **Google Calendar** meetings, **Gmail** and **Slack** if you want them. It runs entirely on your own computer, talks only to the services you switch on, and never connects to Claude or any other AI.
+A desktop planner for your week: your **Asana** tasks and **Everhour** timer side by side on a timeline, with your **Google Calendar** meetings, **Gmail** and **Slack** if you want them. It runs entirely on your own computer and talks only to the services you switch on. It never contacts Claude or any other AI by itself; the optional Ask Claude module only opens Claude when you click it.
 
 - **One install.** Everything else is a module: switch modules on or off, install new ones, and get updates without reinstalling.
 - **Updates itself.** When a newer version is published here, the app shows **Update now**. Your keys, sign-ins and plan are kept.
@@ -80,28 +80,30 @@ Full guide: [docs/install-windows.md](docs/install-windows.md)
 
 Every part of Week Planner is a module, and **all of these come with the app**. You only download a module here to reinstall one you removed, or to install a newer one by hand. Install a module or pack from **Settings → Modules → Install pack (.zip)…**.
 
-**All modules in one pack:** [Week-Planner-Modules.zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-Modules.zip)
+**All modules in one pack:** [Week-Planner-Modules.zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-Modules.zip)
 
 | Module | What it does | On at first? | Download | Guide |
 |---|---|---|---|---|
-| **Planner screen** | The planner itself: week timeline, task list, categories, links | Always | [zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-planner-ui.zip) | [guide](docs/modules/planner-ui.md) |
-| **Updates** | Checks this repository and shows **Update now** | Yes | [zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-updates.zip) | [guide](docs/modules/updates.md) |
-| **Asana** | Your open Asana tasks; complete and create tasks | Yes | [zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-asana.zip) | [guide](docs/modules/asana.md) |
-| **Everhour** | Timer, tracked time, adding time | Yes | [zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-everhour.zip) | [guide](docs/modules/everhour.md) |
-| **Google Calendar & Meet** | Meetings on the timeline; create meetings with Meet links | No | [zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-google-calendar.zip) | [guide](docs/modules/google-calendar.md) |
-| **Gmail** | Emails to plan and link to tasks | No | [zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-gmail.zip) | [guide](docs/modules/gmail.md) |
-| **Slack** | Messages you react to (📌 by default) become things to plan | No | [zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-slack.zip) | [guide](docs/modules/slack.md) |
-| **Reminders** | Notification before meetings and planned tasks | Yes | [zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-reminders.zip) | [guide](docs/modules/reminders.md) |
-| **Recurring blocks** | Time blocks that repeat on chosen weekdays | Yes | [zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-recurring-blocks.zip) | [guide](docs/modules/recurring-blocks.md) |
-| **Today focus view** | Small always-on-top Now / Next / timer window | Yes | [zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-focus-view.zip) | [guide](docs/modules/focus-view.md) |
-| **Timesheet export** | CSV for Excel with totals | Yes | [zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-timesheet-export.zip) | [guide](docs/modules/timesheet-export.md) |
-| **Edit Everhour time** | Correct a day's tracked time | Yes | [zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-edit-time.zip) | [guide](docs/modules/edit-time.md) |
-| **Keyboard shortcuts** | Keys inside the planner | Yes | [zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-shortcuts.zip) | [guide](docs/modules/shortcuts.md) |
-| **Global hotkeys** | Start/stop or switch task from any app | Yes | [zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-global-hotkey.zip) | [guide](docs/modules/global-hotkey.md) |
-| **Planned vs tracked** | Planned and tracked hours by category | Yes | [zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-planned-vs-tracked.zip) | [guide](docs/modules/planned-vs-tracked.md) |
-| **Block-of-hours watch** | Hours used and left per client block | Yes | [zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-boh-watch.zip) | [guide](docs/modules/boh-watch.md) |
-| **Offline queue** | Keeps working offline and sends changes later | Yes | [zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-offline-queue.zip) | [guide](docs/modules/offline-queue.md) |
-| **Theme** | Light/dark, accent colour, compact layout | Yes | [zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-theme.zip) | [guide](docs/modules/theme.md) |
+| **Planner screen** | The planner itself: week timeline, task list, categories, links | Always | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-planner-ui.zip) | [guide](docs/modules/planner-ui.md) |
+| **Updates** | Checks this repository and shows **Update now** | Yes | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-updates.zip) | [guide](docs/modules/updates.md) |
+| **Asana** | Your open Asana tasks; complete and create tasks | Yes | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-asana.zip) | [guide](docs/modules/asana.md) |
+| **Everhour** | Timer, tracked time, adding time | Yes | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-everhour.zip) | [guide](docs/modules/everhour.md) |
+| **Google Calendar & Meet** | Meetings on the timeline; create meetings with Meet links | No | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-google-calendar.zip) | [guide](docs/modules/google-calendar.md) |
+| **Gmail** | Emails to plan and link to tasks | No | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-gmail.zip) | [guide](docs/modules/gmail.md) |
+| **Slack** | Messages you react to (📌 by default) become things to plan | No | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-slack.zip) | [guide](docs/modules/slack.md) |
+| **Reminders** | Notification before meetings and planned tasks | Yes | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-reminders.zip) | [guide](docs/modules/reminders.md) |
+| **Recurring blocks** | Time blocks that repeat on chosen weekdays | Yes | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-recurring-blocks.zip) | [guide](docs/modules/recurring-blocks.md) |
+| **Today focus view** | Small always-on-top Now / Next / timer window | Yes | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-focus-view.zip) | [guide](docs/modules/focus-view.md) |
+| **Timesheet export** | CSV for Excel with totals | Yes | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-timesheet-export.zip) | [guide](docs/modules/timesheet-export.md) |
+| **Edit Everhour time** | Correct a day's tracked time | Yes | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-edit-time.zip) | [guide](docs/modules/edit-time.md) |
+| **Keyboard shortcuts** | Keys inside the planner | Yes | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-shortcuts.zip) | [guide](docs/modules/shortcuts.md) |
+| **Global hotkeys** | Start/stop or switch task from any app | Yes | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-global-hotkey.zip) | [guide](docs/modules/global-hotkey.md) |
+| **Planned vs tracked** | Planned and tracked hours by category | Yes | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-planned-vs-tracked.zip) | [guide](docs/modules/planned-vs-tracked.md) |
+| **Block-of-hours watch** | Hours used and left per client block | Yes | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-boh-watch.zip) | [guide](docs/modules/boh-watch.md) |
+| **Offline queue** | Keeps working offline and sends changes later | Yes | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-offline-queue.zip) | [guide](docs/modules/offline-queue.md) |
+| **Meeting tasks** | An Asana task for each meeting, on your Ad Hoc board; follows moves and cancellations | No | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-meeting-tasks.zip) | [guide](docs/modules/meeting-tasks.md) |
+| **Ask Claude** | Opens Claude with a prompt about your plan, only when you click it | No | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-ask-claude.zip) | [guide](docs/modules/ask-claude.md) |
+| **Theme** | Light/dark, accent colour, compact layout | Yes | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-theme.zip) | [guide](docs/modules/theme.md) |
 
 How modules work, where they're kept and how to make your own: [docs/modules.md](docs/modules.md)
 

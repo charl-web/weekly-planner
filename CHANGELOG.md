@@ -1,5 +1,11 @@
 # Changelog
 
+## Modules 2.2.1
+- New: **Meeting tasks**: an Asana task for each meeting on your Ad Hoc board; follows moved, cancelled and recreated meetings.
+- New: **Ask Claude**: opens Claude with a prompt about your plan, only when you click it (off by default).
+- Asana 2.1 (edit and delete tasks, board lookup), Google Calendar 1.2 (look up one meeting), Updates 1.0.1 (Update now in Settings; works with older planners).
+- Module updates now come straight from the repository, so they don't need a GitHub release.
+
 ## 2.2.0
 - **Update now:** the app checks this repository and updates itself (app or modules), keeping keys, sign-ins and plan.
 - New modules: **Global hotkeys**, **Planned vs tracked**, **Block-of-hours watch**, **Offline queue**.

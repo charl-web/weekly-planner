@@ -1,12 +1,38 @@
 {
-  "id": "asana", "name": "Asana", "version": "2.0.0", "type": "connector", "defaultOn": true,
+  "id": "asana",
+  "name": "Asana",
+  "version": "2.1.0",
+  "type": "connector",
+  "defaultOn": true,
   "description": "Your open Asana tasks in the planner; complete, reopen and create tasks.",
-  "main": "service.js", "provides": ["Asana"],
-  "hosts": ["https://app.asana.com/api/1.0/"], "openHosts": ["asana.com"],
+  "main": "service.js",
+  "provides": [
+    "Asana"
+  ],
+  "hosts": [
+    "https://app.asana.com/api/1.0/"
+  ],
+  "openHosts": [
+    "asana.com"
+  ],
   "help": "In Asana: profile photo → Settings → Apps → Developer apps (or app.asana.com/0/my-apps) → Create new token. Paste it below, Save, then Test connection.",
   "settings": [
-    { "key": "token", "label": "Personal access token", "type": "secret" },
-    { "key": "workspace", "label": "Workspace ID (optional)", "type": "text", "help": "Leave empty for your first workspace. Test connection lists your workspaces and their IDs." }
+    {
+      "key": "token",
+      "label": "Personal access token",
+      "type": "secret"
+    },
+    {
+      "key": "workspace",
+      "label": "Workspace ID (optional)",
+      "type": "text",
+      "help": "Leave empty for your first workspace. Test connection lists your workspaces and their IDs."
+    }
   ],
-  "actions": [ { "id": "test", "label": "Test connection" } ]
+  "actions": [
+    {
+      "id": "test",
+      "label": "Test connection"
+    }
+  ]
 }

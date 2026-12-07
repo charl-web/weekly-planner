@@ -8,7 +8,7 @@ Shows hours **planned** next to hours **tracked**, per day and for the week, gro
 **It comes with the app** and is switched on at first, so normally there's nothing to install.
 
 To install it again (after removing it) or install a newer copy by hand:
-1. Download [Week-Planner-module-planned-vs-tracked.zip](https://github.com/charl-web/weekly-planner/releases/latest/download/Week-Planner-module-planned-vs-tracked.zip).
+1. Download [Week-Planner-module-planned-vs-tracked.zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-planned-vs-tracked.zip).
 2. In Week Planner open **Settings** (Mac ⌘, · Windows Ctrl+,) → **Modules**.
 3. Click **Install pack (.zip)…** and choose the zip. The module appears in the list and the planner reloads.
 
