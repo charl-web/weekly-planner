@@ -1,7 +1,7 @@
 {
   "id": "google-calendar",
   "name": "Google Calendar & Meet",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "type": "connector",
   "description": "Shows your Google Calendar on the timeline and lets you create meetings with Google Meet links and invites.",
   "main": "service.js",

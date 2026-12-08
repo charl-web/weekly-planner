@@ -28,6 +28,7 @@ To install it again (after removing it) or install a newer copy by hand:
 | 1 2 3 5 | Days shown |
 | R | Refresh everything |
 | F | Focus view |
+| J | Join the meeting that's on now (Join meeting module) |
 | ? | Show this list |
 
 Shortcuts are ignored while you're typing in a box. For keys that work from *any* app, see [Global hotkeys](global-hotkey.md).

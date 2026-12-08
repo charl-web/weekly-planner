@@ -296,6 +296,8 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .cc .open { all: unset; cursor: pointer; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .cc .open:focus-visible { outline: 2px solid var(--accent); }
 .cc .tbtn { width: 16px; height: 16px; font-size: 7px; flex: none; }
+.cc-join { flex: none; font: 600 10px var(--font-body); color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 5px; padding: 0 5px; line-height: 15px; text-decoration: none; }
+.cc-join:hover { background: var(--accent); color: #fff; }
 .cc-m { color: var(--muted); font: 10px var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cc-m.faint { font-family: var(--font-body); }
 .cc-m .live { color: var(--good); font-weight: 600; }
@@ -1568,7 +1570,8 @@ function calCard(en, day) {
     const nameEl = h("button", { class: "open", type: "button", text: e.name, onclick: () => openEvent(e), title: "Details, Join call, and which task this meeting's time goes on" });
     const linkBits = L ? [h("span", { class: "lk", text: "↳ " + L.name }), en.live ? h("span", { class: "live", dataset: { liveshort: "1" }, text: " ● " + fmtClock(timerElapsed()).slice(0, -3) }) : en.trackedSec >= 60 ? h("span", { class: "lk-t", text: " · " + fmtDur(en.trackedSec) }) : null] : [];
     const card = h("div", { class: "cc cc-ev" + size + (e.rsvp === "declined" ? " declined" : "") + (e.pending ? " pending" : "") + (L ? " linked" : "") + (en.live ? " live" : ""), style, title: `${e.name}\n${fromMin(en.s)}–${fromMin(en.e)}` + (L ? `\nTime goes on: ${L.name}` : "") },
-      h("div", { class: "cc-row" }, h("div", { class: "cc-t" }, nameEl), L ? tinyTimer(L) : null),
+      h("div", { class: "cc-row" }, h("div", { class: "cc-t" }, nameEl), L ? tinyTimer(L) : null,
+        e.meet && hgt < (L ? 66 : 54) ? h("a", { class: "cc-join", href: e.meet, target: "_blank", rel: "noopener", title: "Join call", text: "Join" }) : null),
       L && hgt < 40 ? h("div", { class: "cc-m" }, `${fromMin(en.s)} `, ...linkBits)
         : h("div", { class: "cc-m", text: `${fromMin(en.s)}–${fromMin(en.e)}` + (e.rsvp === "needsAction" ? " · Not RSVP'd" : "") }),
       L && hgt >= 40 ? h("div", { class: "cc-m" }, ...linkBits) : null,

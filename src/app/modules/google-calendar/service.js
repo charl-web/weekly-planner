@@ -13,7 +13,10 @@ module.exports = function (ctx) {
     return j;
   }
   const toISO = local => { const d = new Date(local); if (isNaN(d)) throw ctx.error("bad time " + local); return d.toISOString(); };
-  const plain = e => Object.assign({}, e, { conferenceUrl: e.hangoutLink || (e.conferenceData && e.conferenceData.entryPoints && (e.conferenceData.entryPoints.find(x => x.entryPointType === "video") || {}).uri) || undefined });
+  // The meeting's video link: Google Meet, or a Zoom / Teams / Webex / Whereby link in the location or description.
+  const CALL = /https:\/\/(?:[a-z0-9-]+\.)*(?:meet\.google\.com|zoom\.us|teams\.microsoft\.com|teams\.live\.com|webex\.com|whereby\.com)\/[^\s"'<>)]+/i;
+  const findCall = e => { for (const t of [e.location, e.description]) { const m = CALL.exec(String(t || "").replace(/&amp;/g, "&")); if (m) return m[0]; } };
+  const plain = e => Object.assign({}, e, { conferenceUrl: e.hangoutLink || (e.conferenceData && e.conferenceData.entryPoints && (e.conferenceData.entryPoints.find(x => x.entryPointType === "video") || {}).uri) || findCall(e) || undefined });
   return {
     tools: {
       async list_events(args) {

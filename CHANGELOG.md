@@ -1,5 +1,10 @@
 # Changelog
 
+## Modules 2.2.4
+- New: **Join meeting**: a top-bar Join button (and J key) for the meeting on now or starting soon; starts the timer on its linked task.
+- Every meeting card with a call link shows **Join**.
+- Google Calendar 1.3: Zoom, Teams, Webex and Whereby links in a meeting's location or description are used as its call link.
+
 ## Modules 2.2.3
 - Fixed: creating a task in a chosen column failed with *You should specify one of workspace, parent, projects*.
 - Columns show the Everhour hours tracked on their tasks, plus the board's total.
