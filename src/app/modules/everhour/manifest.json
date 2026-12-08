@@ -1,9 +1,32 @@
 {
-  "id": "everhour", "name": "Everhour", "version": "2.1.0", "type": "connector", "defaultOn": true,
+  "id": "everhour",
+  "name": "Everhour",
+  "version": "2.2.0",
+  "type": "connector",
+  "defaultOn": true,
   "description": "Timer, tracked time and adding or correcting time, direct to Everhour.",
-  "main": "service.js", "provides": ["host:Everhour__API_key_"],
-  "hosts": ["https://api.everhour.com/"], "openHosts": ["everhour.com"],
+  "main": "service.js",
+  "provides": [
+    "host:Everhour__API_key_"
+  ],
+  "hosts": [
+    "https://api.everhour.com/"
+  ],
+  "openHosts": [
+    "everhour.com"
+  ],
   "help": "In Everhour: your profile (bottom left) → Profile → copy the API Token at the bottom. Paste it below, Save, then Test connection.",
-  "settings": [ { "key": "apiKey", "label": "API key", "type": "secret" } ],
-  "actions": [ { "id": "test", "label": "Test connection" } ]
+  "settings": [
+    {
+      "key": "apiKey",
+      "label": "API key",
+      "type": "secret"
+    }
+  ],
+  "actions": [
+    {
+      "id": "test",
+      "label": "Test connection"
+    }
+  ]
 }

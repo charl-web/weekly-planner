@@ -26,6 +26,7 @@ To install it again (after removing it) or install a newer copy by hand:
 
 ## Boards and columns
 - **New tasks** (the **+ Task** button, clicking an empty time, or *Create Asana task* from an email or Slack message): choose the **Board** (type in *Find a board…* to search all your workspace's boards) and the **Column**. The planner remembers the last board and column you used.
+- **Hours per column:** with Everhour connected, each column shows the time tracked on its tasks (everyone's time), e.g. *In progress · 14h tracked*, plus the board's total underneath.
 - **Move a task:** click **Details** on a task → **Board & column** → choose another board and/or column → **Move**. Moving to another board takes it off the old one.
 
 ## Settings

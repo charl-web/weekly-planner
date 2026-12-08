@@ -2268,14 +2268,33 @@ function boardPicker(val, onChange) {
       const x = await loadSections(val.proj); if (my !== seq) return;
       sec.replaceChildren(h("option", { value: "", text: "No column (board's default)" }), ...x.map(c => h("option", { value: c.gid, text: c.name })));
       sec.value = x.some(c => c.gid === val.sec) ? val.sec : ""; sec.disabled = false;
+      hoursFor(val.proj, x, my);
     } catch (e) { if (my === seq) sec.replaceChildren(h("option", { value: "", text: "Couldn't load columns" })); }
   };
+  // Everhour time tracked per column (everyone's time), added to the column names.
+  const hrsLine = h("div", { class: "muted small" });
+  const fmtH = sec => { const hh = sec / 3600; return (hh >= 10 ? Math.round(hh) : Math.round(hh * 10) / 10) + "h"; };
+  async function hoursFor(p, cols, my) {
+    hrsLine.textContent = "";
+    if (typeof evUsable === "function" && !evUsable()) return;
+    hrsLine.textContent = "Loading tracked hours…";
+    try {
+      const r = await mcp.callTool(S_EV, "everhour_section_time", { project: p }); if (my !== seq) return;
+      const v = r.payload || {}, es = v.sections || [];
+      for (const o of sec.options) {
+        if (!o.value) continue;
+        const c = cols.find(x => x.gid === o.value), e = c && (es.find(x => x.id === "as:" + c.gid || x.id === c.gid) || es.find(x => normName(x.name) === normName(c.name)));
+        if (e) o.textContent = c.name + " · " + fmtH(e.seconds) + " tracked";
+      }
+      hrsLine.textContent = "Everhour: " + fmtH(v.total || 0) + " tracked on this board in total (everyone's time).";
+    } catch (e) { if (my === seq) hrsLine.textContent = ""; }
+  }
   proj.addEventListener("change", () => { val.proj = proj.value; val.projName = proj.value ? proj.selectedOptions[0].textContent : ""; val.sec = ""; val.secName = ""; fillSec(); if (onChange) onChange(val); });
   sec.addEventListener("change", () => { val.sec = sec.value; val.secName = sec.value ? sec.selectedOptions[0].textContent : ""; if (onChange) onChange(val); });
   find.addEventListener("input", fillProj);
   fillProj(); fillSec();
   if (mcp) loadBoards().then(b => { if (b.length) { list = b; fillProj(); } }).catch(() => {});
-  return { el: h("div", { class: "bp" }, find, h("div", { class: "bp-row" }, proj, sec)), val };
+  return { el: h("div", { class: "bp" }, find, h("div", { class: "bp-row" }, proj, sec), hrsLine), val };
 }
 // Details pop-up: which board and column a task is in, and moving it.
 function boardSection(it) {

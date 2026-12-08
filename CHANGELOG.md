@@ -1,5 +1,10 @@
 # Changelog
 
+## Modules 2.2.3
+- Fixed: creating a task in a chosen column failed with *You should specify one of workspace, parent, projects*.
+- Columns show the Everhour hours tracked on their tasks, plus the board's total.
+- Asana 2.2.1, Everhour 2.2.0, Planner screen 2.2.1.
+
 ## Modules 2.2.2
 - **Boards and columns:** choose the Asana board (searchable, all boards in your workspace) and column when creating a task, and move a task to another board or column from its Details.
 - Asana 2.2, Planner screen 2.2, Meeting tasks 1.0.1 (Move… button for tasks still on your Ad Hoc board).

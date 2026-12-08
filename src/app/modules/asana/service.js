@@ -53,13 +53,16 @@ module.exports = function (ctx) {
         const succeeded = [], failed = [];
         for (const t of args.tasks || []) {
           const body = { name: String(t.name || "").slice(0, 500), assignee: "me" };
-          if (t.project_id && /^\d{1,30}$/.test(String(t.project_id))) {
-            if (t.section_id && /^\d{1,30}$/.test(String(t.section_id))) body.memberships = [{ project: String(t.project_id), section: String(t.section_id) }];
-            else body.projects = [String(t.project_id)];
-          } else body.workspace = await workspace();
+          if (t.project_id && /^\d{1,30}$/.test(String(t.project_id))) body.projects = [String(t.project_id)]; else body.workspace = await workspace();
+          const section = body.projects && /^\d{1,30}$/.test(String(t.section_id || "")) ? String(t.section_id) : null;
           if (t.notes) body.notes = String(t.notes).slice(0, 5000);
           if (/^\d{4}-\d{2}-\d{2}$/.test(t.due_on || "")) body.due_on = t.due_on;
-          try { const r = await asana("POST", "/tasks?opt_fields=name,permalink_url,projects.name", body); succeeded.push({ gid: r.data.gid, name: r.data.name, project: ((r.data.projects || [])[0] || {}).name || "", url: r.data.permalink_url || "" }); }
+          try {
+            const r = await asana("POST", "/tasks?opt_fields=name,permalink_url,projects.name", body);
+            let note = "";
+            if (section) { try { await asana("POST", "/sections/" + section + "/addTask", { task: r.data.gid }); } catch (e) { note = "created, but not put in the column: " + e.message; } }
+            succeeded.push({ gid: r.data.gid, name: r.data.name, project: ((r.data.projects || [])[0] || {}).name || "", url: r.data.permalink_url || "", note });
+          }
           catch (e) { failed.push({ name: t.name, error: e.message }); }
         }
         return { succeeded, failed };

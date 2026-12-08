@@ -69,6 +69,30 @@ module.exports = function (ctx) {
         await setDay(args.task, args.date, secs);
         return { task: args.task, date: args.date, total: secs };
       },
+      // Time tracked per column (section) of a board: everyone's time on the tasks in each column.
+      async everhour_section_time(args) {
+        if (!/^\d{1,30}$/.test(String(args.project || ""))) throw ctx.error("bad board id");
+        const key = "sec:" + args.project, hit = cache.get(key);
+        if (hit && Date.now() - hit.at < 10 * 60000) return hit.v;
+        const pid = encodeURIComponent("as:" + args.project);
+        const secs = await ev("GET", `/projects/${pid}/sections`);
+        const tasks = [];
+        for (let page = 1; page <= 20; page++) {
+          const list = await ev("GET", `/projects/${pid}/tasks?page=${page}&limit=250&excludeClosed=false`);
+          if (!Array.isArray(list) || !list.length) break;
+          tasks.push(...list); if (list.length < 250) break;
+        }
+        const out = (Array.isArray(secs) ? secs : []).map(x => ({ id: String(x.id), name: x.name || "", seconds: 0, tasks: 0 }));
+        const byId = new Map(out.map(x => [x.id, x]));
+        let total = 0;
+        for (const t of tasks) {
+          const sec = Number(t.time && t.time.total) || 0; total += sec;
+          const x = byId.get(String(t.section)); if (x) { x.seconds += sec; x.tasks++; }
+        }
+        const v = { project: String(args.project), total, sections: out };
+        cache.set(key, { at: Date.now(), v });
+        return v;
+      },
       // Projects with their Everhour budget (used by the Block-of-hours watch module).
       async everhour_list_projects() {
         const list = await ev("GET", "/projects?limit=1000");
