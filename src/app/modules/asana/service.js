@@ -23,7 +23,7 @@ module.exports = function (ctx) {
   return {
     tools: {
       async search_tasks(args) {
-        const ws = await workspace(), fields = args.opt_fields || "name,due_on,completed,permalink_url,projects.gid,projects.name";
+        const ws = await workspace(), fields = args.opt_fields || "name,due_on,completed,permalink_url,projects.gid,projects.name,memberships.project.gid,memberships.section.gid,memberships.section.name";
         const out = []; let offset = null;
         for (let page = 0; page < 3; page++) {
           const q = new URLSearchParams({ assignee: "me", workspace: ws, completed_since: "now", limit: "100", opt_fields: fields });
@@ -53,13 +53,42 @@ module.exports = function (ctx) {
         const succeeded = [], failed = [];
         for (const t of args.tasks || []) {
           const body = { name: String(t.name || "").slice(0, 500), assignee: "me" };
-          if (t.project_id && /^\d{1,30}$/.test(String(t.project_id))) body.projects = [String(t.project_id)]; else body.workspace = await workspace();
+          if (t.project_id && /^\d{1,30}$/.test(String(t.project_id))) {
+            if (t.section_id && /^\d{1,30}$/.test(String(t.section_id))) body.memberships = [{ project: String(t.project_id), section: String(t.section_id) }];
+            else body.projects = [String(t.project_id)];
+          } else body.workspace = await workspace();
           if (t.notes) body.notes = String(t.notes).slice(0, 5000);
           if (/^\d{4}-\d{2}-\d{2}$/.test(t.due_on || "")) body.due_on = t.due_on;
           try { const r = await asana("POST", "/tasks?opt_fields=name,permalink_url,projects.name", body); succeeded.push({ gid: r.data.gid, name: r.data.name, project: ((r.data.projects || [])[0] || {}).name || "", url: r.data.permalink_url || "" }); }
           catch (e) { failed.push({ name: t.name, error: e.message }); }
         }
         return { succeeded, failed };
+      },
+      // All active boards in your workspace (for the board picker).
+      async list_projects() {
+        const ws = await workspace(), out = [];
+        let path = "/projects?" + new URLSearchParams({ workspace: ws, archived: "false", limit: "100", opt_fields: "name" });
+        for (let i = 0; i < 20 && path; i++) {
+          const r = await asana("GET", path);
+          for (const p of r.data || []) out.push({ gid: p.gid, name: p.name });
+          path = r.next_page && r.next_page.offset ? "/projects?" + new URLSearchParams({ workspace: ws, archived: "false", limit: "100", opt_fields: "name", offset: r.next_page.offset }) : null;
+        }
+        return { projects: out.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" })) };
+      },
+      // The columns (sections) of one board.
+      async list_sections(args) {
+        if (!/^\d{1,30}$/.test(String(args.project))) throw ctx.error("bad board id");
+        const r = await asana("GET", "/projects/" + args.project + "/sections?opt_fields=name&limit=100");
+        return { sections: (r.data || []).map(x => ({ gid: x.gid, name: x.name })) };
+      },
+      // Move a task to another board and/or column. remove_from: the board it leaves (so it's moved, not copied).
+      async move_task(args) {
+        const ok = v => /^\d{1,30}$/.test(String(v || ""));
+        if (!ok(args.task) || !ok(args.project) || (args.section && !ok(args.section)) || (args.remove_from && !ok(args.remove_from))) throw ctx.error("bad task, board or column id");
+        const body = { project: String(args.project) }; if (args.section) body.section = String(args.section);
+        await asana("POST", "/tasks/" + args.task + "/addProject", body);
+        if (args.remove_from && String(args.remove_from) !== String(args.project)) await asana("POST", "/tasks/" + args.task + "/removeProject", { project: String(args.remove_from) });
+        return { moved: String(args.task) };
       },
       // Moves a task to Asana's trash (it can be restored there for 30 days). Only used when you click Delete.
       async delete_task(args) {

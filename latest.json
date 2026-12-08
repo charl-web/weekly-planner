@@ -9,11 +9,11 @@
     }
   },
   "modules": {
-    "version": "2.2.1",
-    "notes": "New: Meeting tasks and Ask Claude (both off until you switch them on). Asana 2.1, Google Calendar 1.2, Updates 1.0.1.",
+    "version": "2.2.2",
+    "notes": "Choose the Asana board and column for new tasks, and move tasks between boards and columns.",
     "pack": "https://raw.githubusercontent.com/charl-web/weekly-planner/main/packs/Week-Planner-Modules.zip",
     "list": {
-      "asana": "2.1.0",
+      "asana": "2.2.0",
       "ask-claude": "1.0.0",
       "boh-watch": "1.0.0",
       "edit-time": "1.0.0",
@@ -22,10 +22,10 @@
       "global-hotkey": "1.0.0",
       "gmail": "1.1.0",
       "google-calendar": "1.2.0",
-      "meeting-tasks": "1.0.0",
+      "meeting-tasks": "1.0.1",
       "offline-queue": "1.0.0",
       "planned-vs-tracked": "1.0.0",
-      "planner-ui": "2.1.0",
+      "planner-ui": "2.2.0",
       "recurring-blocks": "1.0.0",
       "reminders": "1.0.0",
       "shortcuts": "1.0.0",

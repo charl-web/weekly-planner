@@ -24,6 +24,10 @@ To install it again (after removing it) or install a newer copy by hand:
 5. In Week Planner: **Settings → Modules → Asana**, paste into **Personal access token**, click **Save**.
 6. Click **Options → Test connection**. It shows *Connected as …* and your workspaces.
 
+## Boards and columns
+- **New tasks** (the **+ Task** button, clicking an empty time, or *Create Asana task* from an email or Slack message): choose the **Board** (type in *Find a board…* to search all your workspace's boards) and the **Column**. The planner remembers the last board and column you used.
+- **Move a task:** click **Details** on a task → **Board & column** → choose another board and/or column → **Move**. Moving to another board takes it off the old one.
+
 ## Settings
 | Setting | What it does |
 |---|---|

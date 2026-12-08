@@ -1,5 +1,9 @@
 {
-  "id": "planner-ui", "name": "Planner screen", "version": "2.1.0", "type": "core", "required": true,
+  "id": "planner-ui",
+  "name": "Planner screen",
+  "version": "2.2.0",
+  "type": "core",
+  "required": true,
   "description": "The planner itself: timeline, task list, categories, links and timer. Updated by installing a newer pack.",
   "page": "planner.html"
 }

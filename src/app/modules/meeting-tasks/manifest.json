@@ -1,18 +1,55 @@
 {
   "id": "meeting-tasks",
   "name": "Meeting tasks",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "feature",
   "defaultOn": false,
   "description": "Creates an Asana task for each meeting on your Google Calendar (on your Ad Hoc board, with a reminder to move it), links the meeting to it, and keeps it in step when the meeting moves or is cancelled.",
   "help": "Needs the Google Calendar & Meet and Asana modules. Declined meetings and all-day events are skipped, and so are meetings you've already linked to a task (like a stand-up that tracks on a recurring task). Each meeting gets its own task, recurring ones too.",
   "ui": "ui.js",
   "settings": [
-    { "key": "board", "label": "Your Ad Hoc board (paste its Asana link)", "type": "text", "default": "", "help": "Open the board in Asana and copy the link from the address bar." },
-    { "key": "mode", "label": "Create tasks", "type": "select", "default": "ask", "options": [
-      { "value": "ask", "label": "Ask me first (a Meetings button shows new ones)" },
-      { "value": "auto", "label": "Automatically for every new meeting" } ] },
-    { "key": "days", "label": "Look ahead", "type": "select", "default": "14", "options": [
-      { "value": "7", "label": "7 days" }, { "value": "14", "label": "14 days" }, { "value": "30", "label": "30 days" } ] }
+    {
+      "key": "board",
+      "label": "Your Ad Hoc board (paste its Asana link)",
+      "type": "text",
+      "default": "",
+      "help": "Open the board in Asana and copy the link from the address bar."
+    },
+    {
+      "key": "mode",
+      "label": "Create tasks",
+      "type": "select",
+      "default": "ask",
+      "options": [
+        {
+          "value": "ask",
+          "label": "Ask me first (a Meetings button shows new ones)"
+        },
+        {
+          "value": "auto",
+          "label": "Automatically for every new meeting"
+        }
+      ]
+    },
+    {
+      "key": "days",
+      "label": "Look ahead",
+      "type": "select",
+      "default": "14",
+      "options": [
+        {
+          "value": "7",
+          "label": "7 days"
+        },
+        {
+          "value": "14",
+          "label": "14 days"
+        },
+        {
+          "value": "30",
+          "label": "30 days"
+        }
+      ]
+    }
   ]
 }

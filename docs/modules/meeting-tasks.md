@@ -28,7 +28,7 @@ It needs the **Google Calendar & Meet** module (signed in) and the **Asana** mod
 - **Meeting moved:** the task's name, due date and description are updated, and the link stays.
 - **Meeting cancelled, or you declined it:** the task is renamed *[Cancelled] …* and the meeting is unlinked. In **Meetings** you choose **Delete task** (moves it to Asana's trash, restorable for 30 days) or **Keep task** (for example if you already tracked time on it).
 - **Cancelled and recreated** (same title within a week): the existing task is reused, renamed back and moved to the new date. No duplicate.
-- **Still to move:** **Meetings** lists the tasks still on your Ad Hoc board, with links to open them in Asana.
+- **Still to move:** **Meetings** lists the tasks still on your Ad Hoc board. **Move…** opens the task so you can pick its board and column right there.
 
 ## Settings
 | Setting | What it does |

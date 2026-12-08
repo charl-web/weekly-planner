@@ -1,5 +1,9 @@
 # Changelog
 
+## Modules 2.2.2
+- **Boards and columns:** choose the Asana board (searchable, all boards in your workspace) and column when creating a task, and move a task to another board or column from its Details.
+- Asana 2.2, Planner screen 2.2, Meeting tasks 1.0.1 (Move… button for tasks still on your Ad Hoc board).
+
 ## Modules 2.2.1
 - New: **Meeting tasks**: an Asana task for each meeting on your Ad Hoc board; follows moved, cancelled and recreated meetings.
 - New: **Ask Claude**: opens Claude with a prompt about your plan, only when you click it (off by default).

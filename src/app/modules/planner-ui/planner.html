@@ -400,6 +400,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .evdiag dt { color: var(--muted); }
 .evdiag dd { margin: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 12px; }
 .evdiag .ok { color: var(--good); } .evdiag .no { color: var(--bad); }
+.bp{display:grid;gap:6px;min-width:0;flex:1}.bp-row{display:flex;gap:6px;flex-wrap:wrap}.bp-row select{flex:1;min-width:150px;max-width:100%}.bp-find{max-width:100%}
 </style>
 </head>
 <body>
@@ -621,6 +622,7 @@ function parseAsana(payload) {
     key: "as:" + t.gid, type: "asana", gid: t.gid, name: t.name || "(untitled task)",
     project: (t.projects && t.projects[0] && t.projects[0].name) || "No project",
     projects: (t.projects || []).filter(p => p && p.gid).map(p => ({ gid: String(p.gid), name: p.name || "" })),
+    columns: (t.memberships || []).filter(m => m && m.project && m.project.gid).map(m => ({ p: String(m.project.gid), s: m.section ? String(m.section.gid) : "", name: m.section ? m.section.name || "" : "" })),
     due: t.due_on || null, est: workHours(t), link: safeUrl(t.permalink_url) || `https://app.asana.com/0/0/${t.gid}/f`
   }));
 }
@@ -745,7 +747,7 @@ function startWatches() {
   unwatch.forEach(u => { try { u(); } catch (e) {} }); unwatch = [];
   slackUnwatch.forEach(u => { try { u(); } catch (e) {} }); slackUnwatch = [];
   if (!mcp) return;
-  const asanaIn = { assignee_any: "me", completed: false, sort_by: "due_date", sort_ascending: true, limit: 100, opt_fields: "name,due_on,completed,permalink_url,projects.gid,projects.name,custom_fields.name,custom_fields.display_value" };
+  const asanaIn = { assignee_any: "me", completed: false, sort_by: "due_date", sort_ascending: true, limit: 100, opt_fields: "name,due_on,completed,permalink_url,projects.gid,projects.name,memberships.project.gid,memberships.section.gid,memberships.section.name,custom_fields.name,custom_fields.display_value" };
   const calIn = { startTime: DAYS[0] + "T00:00:00", endTime: lastDay() + "T23:59:59", orderBy: "startTime", pageSize: 250 };
   const mailIn = { query: EMAIL_QUERY, pageSize: 40, view: "THREAD_VIEW_SUMMARY" };
   const cache = { staleTime: 60000, gcTime: 86400000 };
@@ -1705,13 +1707,11 @@ function openMeet(pre, tab) {
   const save = h("button", { class: "btn primary", type: "button", text: "Save" });
   const gcalLink = h("a", { href: "#", target: "_blank", rel: "noopener", class: "muted", text: "More options in Google Calendar" });
   // Asana task fields
-  const projs = knownProjects();
-  const proj = h("select", { "aria-label": "Asana project" }, h("option", { value: "", text: "Choose a project…" }), ...[...projs].map(([g, n]) => h("option", { value: g, text: n })));
-  proj.value = projs.has(lastProj) ? lastProj : "";
+  const bp = boardPicker({ proj: lastProj || "", projName: knownProjects().get(lastProj) || "", sec: lastSec(lastProj), secName: "" });
   const due = h("input", { type: "date", value: pre.day, "aria-label": "Asana due date" });
   let dueTouched = false; due.addEventListener("change", () => { dueTouched = true; });
   date.addEventListener("change", () => { if (!dueTouched) due.value = date.value; });
-  const fields = () => ({ title: title.value.trim(), day: date.value, start: st.value, end: en.value, guests: guests.slice(), meet: meet.checked, invite: invite.checked, loc: loc.value.trim(), desc: desc.value.trim(), proj: proj.value, projName: projs.get(proj.value) || "", due: due.value });
+  const fields = () => ({ title: title.value.trim(), day: date.value, start: st.value, end: en.value, guests: guests.slice(), meet: meet.checked, invite: invite.checked, loc: loc.value.trim(), desc: desc.value.trim(), proj: bp.val.proj, projName: bp.val.projName || "", sec: bp.val.sec, due: due.value });
   gcalLink.addEventListener("click", () => {
     addGuests();
     const f = fields(); const z = (d, t) => d.replace(/-/g, "") + "T" + t.replace(":", "") + "00";
@@ -1727,7 +1727,7 @@ function openMeet(pre, tab) {
     if (toMin(f.end) <= toMin(f.start)) { err.hidden = false; err.textContent = "The end time must be after the start time."; return; }
     if (createTab === "task") {
       if (!f.title) { err.hidden = false; err.textContent = "Give the task a name."; return; }
-      if (!f.proj) { err.hidden = false; err.textContent = "Choose an Asana project."; return; }
+      if (!f.proj) { err.hidden = false; err.textContent = "Choose an Asana board."; return; }
       close(); createTaskAt(f); return;
     }
     if (gIn.value.trim()) { err.hidden = false; err.textContent = "Check the guest email address."; return; }
@@ -1740,7 +1740,7 @@ function openMeet(pre, tab) {
     h("label", { class: "mt-check" }, invite, "Email invitations to guests"),
     loc);
   const taskBits = h("div", { class: "mt-group" },
-    h("label", { class: "inline" }, h("span", { class: "muted lbl-w", text: "Project" }), proj),
+    h("div", { class: "inline" }, h("span", { class: "muted lbl-w", text: "Board" }), bp.el),
     h("label", { class: "inline" }, h("span", { class: "muted lbl-w", text: "Asana due" }), due, h("span", { class: "muted", text: "· assigned to you" })),
     h("p", { class: "muted small", text: "The time above puts it on your planner (Asana only gets the due date)." }));
   const tabs = h("div", { class: "mt-tabs", role: "tablist", "aria-label": "What to create" });
@@ -1819,12 +1819,13 @@ function tinyTimerWide(it) {
 
 // New Asana task from the timeline: created in Asana, then placed on your planner at that time and length.
 async function createTaskAt(f) {
-  lastProj = f.proj; try { localStorage.setItem("weekplanner.lastProject", f.proj); } catch (e) {}
+  rememberBoard(f.proj, f.sec);
   const dur = Math.max(15, toMin(f.end) - toMin(f.start));
   const tmp = { id: "tmpT-" + Date.now(), name: "New task: " + f.title, day: f.day, allDay: false, start: f.start, hours: dur / 60, pending: true, isTask: true, link: null, meet: null, rsvp: null };
   pendingMeets.push(tmp); renderAll();
   const before = new Set(data.asana.items.map(i => i.key));
   const task = { name: f.title, project_id: f.proj, assignee: "me" };
+  if (f.sec) task.section_id = f.sec;
   if (isDate(f.due)) task.due_on = f.due;
   if (f.desc) task.notes = f.desc;
   const drop = () => { const i = pendingMeets.indexOf(tmp); if (i >= 0) pendingMeets.splice(i, 1); };
@@ -2230,6 +2231,73 @@ function renderDone() {
 /* ---------- emails -> Asana task (link an existing one, or create one) ---------- */
 let linkQ = "", emailForm = null, focusLink = false;
 let lastProj = (() => { try { return localStorage.getItem("weekplanner.lastProject") || ""; } catch (e) { return ""; } })();
+const lastSec = p => { try { const m = JSON.parse(localStorage.getItem("weekplanner.lastColumns") || "{}"); return (p && m[p]) || ""; } catch (e) { return ""; } };
+function rememberBoard(p, sec) {
+  lastProj = p;
+  try { localStorage.setItem("weekplanner.lastProject", p); const m = JSON.parse(localStorage.getItem("weekplanner.lastColumns") || "{}"); m[p] = sec || ""; localStorage.setItem("weekplanner.lastColumns", JSON.stringify(m)); } catch (e) {}
+}
+/* ---------- board & column picker (Asana project + section) ---------- */
+let boardCache = null, boardLoading = null; const sectionCache = new Map();
+function loadBoards() {
+  if (boardCache) return Promise.resolve(boardCache);
+  if (!boardLoading) boardLoading = mcp.callTool(S_ASANA, "list_projects", {}).then(r => { boardCache = (r.payload && r.payload.projects) || []; return boardCache; }).catch(e => { boardLoading = null; throw e; });
+  return boardLoading;
+}
+function loadSections(p) {
+  if (sectionCache.has(p)) return Promise.resolve(sectionCache.get(p));
+  return mcp.callTool(S_ASANA, "list_sections", { project: p }).then(r => { const x = (r.payload && r.payload.sections) || []; sectionCache.set(p, x); return x; });
+}
+// val: { proj, projName, sec, secName }. Returns { el, val }; onChange(val) after every change.
+function boardPicker(val, onChange) {
+  const find = h("input", { type: "search", class: "bp-find", placeholder: "Find a board…", "aria-label": "Find an Asana board" });
+  const proj = h("select", { "aria-label": "Asana board" }), sec = h("select", { "aria-label": "Column" });
+  let list = [...knownProjects()].map(([gid, name]) => ({ gid, name }));
+  const fillProj = () => {
+    const q = normName(find.value), shown = list.filter(p => !q || normName(p.name).includes(q) || p.gid === val.proj);
+    proj.replaceChildren(h("option", { value: "", text: list.length ? "Choose a board…" : "Loading boards…" }), ...shown.slice(0, 500).map(p => h("option", { value: p.gid, text: p.name })));
+    if (val.proj && !shown.some(p => p.gid === val.proj)) proj.append(h("option", { value: val.proj, text: val.projName || "Current board" }));
+    proj.value = val.proj || "";
+    if (!val.projName && val.proj) { const p = list.find(x => x.gid === val.proj); if (p) val.projName = p.name; }
+  };
+  let seq = 0;
+  const fillSec = async () => {
+    const my = ++seq; sec.disabled = true;
+    sec.replaceChildren(h("option", { value: "", text: val.proj ? "Loading columns…" : "Choose a board first" }));
+    if (!val.proj) return;
+    try {
+      const x = await loadSections(val.proj); if (my !== seq) return;
+      sec.replaceChildren(h("option", { value: "", text: "No column (board's default)" }), ...x.map(c => h("option", { value: c.gid, text: c.name })));
+      sec.value = x.some(c => c.gid === val.sec) ? val.sec : ""; sec.disabled = false;
+    } catch (e) { if (my === seq) sec.replaceChildren(h("option", { value: "", text: "Couldn't load columns" })); }
+  };
+  proj.addEventListener("change", () => { val.proj = proj.value; val.projName = proj.value ? proj.selectedOptions[0].textContent : ""; val.sec = ""; val.secName = ""; fillSec(); if (onChange) onChange(val); });
+  sec.addEventListener("change", () => { val.sec = sec.value; val.secName = sec.value ? sec.selectedOptions[0].textContent : ""; if (onChange) onChange(val); });
+  find.addEventListener("input", fillProj);
+  fillProj(); fillSec();
+  if (mcp) loadBoards().then(b => { if (b.length) { list = b; fillProj(); } }).catch(() => {});
+  return { el: h("div", { class: "bp" }, find, h("div", { class: "bp-row" }, proj, sec)), val };
+}
+// Details pop-up: which board and column a task is in, and moving it.
+function boardSection(it) {
+  const cur = (it.columns && it.columns[0]) || (it.projects && it.projects[0] ? { p: it.projects[0].gid, s: "", name: "" } : null);
+  const curName = cur ? ((it.projects || []).find(p => p.gid === cur.p) || {}).name || it.project : "";
+  const start = { proj: cur ? cur.p : "", projName: curName, sec: cur ? cur.s : "", secName: cur ? cur.name : "" };
+  const move = h("button", { class: "btn small primary", type: "button", text: "Move", hidden: true });
+  const status = h("span", { class: "muted" });
+  const bp = boardPicker(Object.assign({}, start), v => { move.hidden = !v.proj || (v.proj === start.proj && v.sec === start.sec); status.textContent = ""; });
+  move.addEventListener("click", async () => {
+    const v = bp.val; move.disabled = true; status.textContent = "Moving…";
+    try {
+      await mcp.callTool(S_ASANA, "move_task", { task: it.gid, project: v.proj, section: v.sec || undefined, remove_from: start.proj && start.proj !== v.proj ? start.proj : undefined });
+      status.textContent = "Moved to " + v.projName + (v.secName ? " · " + v.secName : "") + ".";
+      toast("Moved “" + it.name + "” to " + v.projName + (v.secName ? " · " + v.secName : "") + ".");
+      await mcp.invalidate(S_ASANA, "search_tasks").catch(() => {});
+    } catch (e) { status.textContent = "Couldn't move it: " + (e.message || e); move.disabled = false; }
+  });
+  return h("div", { class: "field" }, h("span", { text: "Board & column" }),
+    h("div", null, bp.el, h("div", { class: "inline" }, move, status,
+      h("span", { class: "muted small", text: (start.secName ? "Now: " + curName + " · " + start.secName : curName ? "Now: " + curName : "") }))));
+}
 function knownProjects() {
   const m = new Map();
   for (const t of allItems()) if (t.type === "asana") for (const p of t.projects || []) if (p.gid && p.name) m.set(p.gid, p.name);
@@ -2270,21 +2338,19 @@ function createTaskForm(it) {
   const f = emailForm;
   const name = h("input", { type: "text", value: f.name, "aria-label": "Task name" });
   name.addEventListener("input", () => { f.name = name.value; });
-  const projs = knownProjects();
-  const proj = h("select", { "aria-label": "Asana project" }, h("option", { value: "", text: "Choose a project…" }), ...[...projs].map(([g, n]) => h("option", { value: g, text: n })));
-  proj.value = projs.has(f.proj) ? f.proj : "";
-  proj.addEventListener("change", () => { f.proj = proj.value; });
+  if (f.sec === undefined) f.sec = lastSec(f.proj);
+  const bp = boardPicker({ proj: f.proj || "", projName: knownProjects().get(f.proj) || "", sec: f.sec || "", secName: "" }, v => { f.proj = v.proj; f.sec = v.sec; f.projName = v.projName; });
   const due = h("input", { type: "date", value: f.due || "", "aria-label": "Due date" });
   due.addEventListener("change", () => { f.due = due.value; });
   const err = h("div", { class: "mt-err", hidden: true });
   const go = () => {
     if (!f.name.trim()) { err.hidden = false; err.textContent = "Give the task a name."; return; }
-    if (!f.proj) { err.hidden = false; err.textContent = "Choose a project."; return; }
-    createAsanaTask(it, { name: f.name.trim(), proj: f.proj, projName: projs.get(f.proj) || "", due: f.due });
+    if (!f.proj) { err.hidden = false; err.textContent = "Choose a board."; return; }
+    createAsanaTask(it, { name: f.name.trim(), proj: f.proj, projName: bp.val.projName || "", sec: f.sec, due: f.due });
   };
   return h("div", { class: "ctask" },
     h("label", { class: "inline" }, h("span", { class: "muted", text: "Name" }), name),
-    h("label", { class: "inline" }, h("span", { class: "muted", text: "Project" }), proj),
+    h("div", { class: "inline" }, h("span", { class: "muted", text: "Board" }), bp.el),
     h("label", { class: "inline" }, h("span", { class: "muted", text: "Due" }), due, h("span", { class: "muted", text: "· assigned to you" })),
     err,
     h("div", { class: "inline" }, h("button", { class: "btn small primary", type: "button", text: "Create and link", onclick: go }),
@@ -2292,10 +2358,11 @@ function createTaskForm(it) {
 }
 async function createAsanaTask(it, f) {
   const sr = { n: normName(f.name), p: normName(f.projName), label: f.name };
-  lastProj = f.proj; try { localStorage.setItem("weekplanner.lastProject", f.proj); } catch (e) {}
+  rememberBoard(f.proj, f.sec);
   emailForm = null; setEmailLink(it, sr); refreshModal();
   const notes = (it.type === "slack" ? "From Slack (" + it.where + "): " + (it.snippet || it.name) : "From email: " + it.name) + (it.sender ? "\nFrom: " + it.sender : "") + (it.link ? "\n" + it.link : "");
   const task = { name: f.name, project_id: f.proj, assignee: "me", notes };
+  if (f.sec) task.section_id = f.sec;
   if (isDate(f.due)) task.due_on = f.due;
   let failed = null;
   try {
@@ -2370,6 +2437,7 @@ function refreshModal() {
     h("label", { class: "field" }, h("span", { text: "Importance" }), impSel),
     h("div", { class: "field" }, h("span", { text: "Your due date" }), h("div", { class: "inline" }, dueIn, clearDue, it.due ? h("span", { class: "muted", text: "Asana: " + shortDate(it.due) }) : null)),
     h("div", { class: "field" }, h("span", { text: "Scheduled" }), h("div", { class: "inline" }, daySel, h("label", { class: "inline muted" }, "at", timeIn))));
+  if (it.type === "asana" && it.gid) bodyEl.append(boardSection(it));
   bodyEl.append(catSection(it));
   if (isMsg(it)) bodyEl.append(emailLinkSection(it));
   const lm = meetingsLinkedTo(it);

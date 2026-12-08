@@ -157,7 +157,13 @@
     const ob = onBoard();
     if (ob.length) {
       box.append(el("strong", "Still on " + st.board.name + " (move them to the right board)"));
-      for (const [, m] of ob) { const a = el("a", m.name); a.href = m.url || ("https://app.asana.com/0/0/" + m.task + "/f"); a.target = "_blank"; box.append(a); }
+      for (const [, m] of ob) {
+        const row = el("div"); row.style.cssText = "display:flex;gap:8px;align-items:center";
+        const a = el("a", m.name); a.href = m.url || ("https://app.asana.com/0/0/" + m.task + "/f"); a.target = "_blank"; a.style.flex = "1";
+        const mv = el("button", "Move…", "btn small"); mv.title = "Choose the board and column";
+        mv.onclick = () => { close(); openModal("as:" + m.task); };
+        row.append(a, mv); box.append(row);
+      }
     }
     const close = WP.modal("Meeting tasks", box, [{ label: "Check now", onClick: c => { c(); scan().then(open); } }, { label: "Close", onClick: c => c() }]);
   }
