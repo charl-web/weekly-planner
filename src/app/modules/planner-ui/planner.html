@@ -279,7 +279,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .gutter-labels span:first-child { transform: none; }
 .grid-body { position: relative; border-bottom: 1px solid var(--line);
   background-image: linear-gradient(to bottom, var(--line) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px);
-  background-size: 100% 60px, 100% 30px; }
+  background-size: 100% calc(60px * var(--px, 1)), 100% calc(30px * var(--px, 1)); }
 .cc { position: absolute; box-sizing: border-box; border-radius: 5px; padding: 2px 4px; font-size: 11px; line-height: 1.25; overflow: hidden; border-left: 3px solid; z-index: 1; }
 .cc:hover { z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
 .cc-ev { background: color-mix(in srgb, var(--cal) 15%, var(--surface)); border-left-color: var(--cal); }
@@ -403,6 +403,32 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .evdiag dd { margin: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 12px; }
 .evdiag .ok { color: var(--good); } .evdiag .no { color: var(--bad); }
 .bp{display:grid;gap:6px;min-width:0;flex:1}.bp-row{display:flex;gap:6px;flex-wrap:wrap}.bp-row select{flex:1;min-width:150px;max-width:100%}.bp-find{max-width:100%}
+/* compact layout for small screens */
+body.compact-ui .wrap { padding: 10px 12px 40px; gap: 10px; }
+body.compact-ui header.top h1 { font-size: 20px; margin: 0; }
+body.compact-ui header.top .sync { display: none; }
+body.compact-ui header.top { gap: 8px 12px; }
+body.compact-ui .daynav { margin: 0 0 6px 0; gap: 6px 10px; }
+body.compact-ui .daynav .nav-tot { display: none; }
+body.compact-ui .daynav .nav-new { flex-wrap: wrap; }
+body.compact-ui .load { display: none; }
+body.compact-ui .filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+body.compact-ui .filters .chips { flex-wrap: nowrap; flex: none; }
+body.compact-ui .filters select, body.compact-ui .filters input { flex: none; }
+body.compact-ui .backlog-list { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+body.compact-ui .panel-head .row { flex-wrap: wrap; }
+body.tight .gutter-labels span.half { display: none; }
+.nav-more { position: relative; }
+.nav-more > summary { list-style: none; cursor: pointer; }
+.nav-more > summary::-webkit-details-marker { display: none; }
+.nav-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; display: grid; gap: 4px; padding: 6px; min-width: 160px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.nav-menu .btn { width: 100%; text-align: left; justify-content: flex-start; }
+html, body { overflow-x: hidden; }
+body.compact-ui .day-head { padding: 8px 8px 6px; }
+body.compact-ui .day-head .row > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.compact-ui .day-head .booked { font-size: 10px; }
+body.compact-ui .day-head .tag-today { display: none; }
 </style>
 </head>
 <body>
@@ -1503,7 +1529,16 @@ function segMini(sg, it) {
 const toMin = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
 const fromMin = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 const DAY_START = 7 * 60, DAY_END = 17 * 60; // around your core hours, 07:30–16:00
-const PX = 1;                                  // pixels per minute: 30 px per half hour
+let PX = 1;                                    // pixels per minute (1 = 30 px per half hour); smaller when the day is fitted to the window
+// Layout for small screens (an iPad as a second screen, a small laptop): Theme module sets data-layout / data-fit on <html>.
+function isCompact() { const m = document.documentElement.dataset.layout || "auto"; return m === "compact" || (m === "auto" && (innerWidth < 1300 || innerHeight < 950)); }
+function fitPX(range, allday) {
+  const f = document.documentElement.dataset.fit || "auto";
+  if (!(f === "on" || (f === "auto" && isCompact())) || !range) return 1;
+  const d = document.getElementById("days"), top = d ? d.getBoundingClientRect().top + scrollY : 200;
+  const avail = innerHeight - top - HEAD_H - allday - 64;
+  return Math.max(0.5, Math.min(1, avail / range));
+}
 const SNAP = 30;                               // drops and resizing move in half hours
 const HEAD_H = 66;                             // day header height, so the time labels line up
 let gridLo = DAY_START, gridHi = DAY_END, alldayH = 0;
@@ -1897,7 +1932,7 @@ async function createMeeting(f) {
 
 function renderDays() {
   const wrap = document.getElementById("days"); wrap.replaceChildren();
-  wrap.style.gridTemplateColumns = `44px repeat(${DAYS.length}, minmax(${DAYS.length >= 5 ? 150 : 0}px, 1fr))`;
+  wrap.style.gridTemplateColumns = `44px repeat(${DAYS.length}, minmax(${DAYS.length >= 5 ? (isCompact() ? 118 : 150) : 0}px, 1fr))`;
   const items = allItems(); const byKey = new Map(items.map(i => [i.key, i]));
   const today = nowKey();
   const nowM = toMin(new Date().toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }));
@@ -1945,9 +1980,12 @@ function renderDays() {
   for (const d of days) for (const en of d.entries) { gridLo = Math.min(gridLo, Math.floor(en.s / 60) * 60); gridHi = Math.max(gridHi, Math.ceil(en.e / 60) * 60); }
   if (DAYS.includes(today) && nowM != null && nowM >= 6 * 60 && nowM < 22 * 60) { gridLo = Math.min(gridLo, Math.floor(nowM / 60) * 60); gridHi = Math.max(gridHi, Math.ceil((nowM + 1) / 60) * 60); }
   gridLo = Math.max(0, gridLo); gridHi = Math.min(24 * 60, gridHi);
-  const gridH = (gridHi - gridLo) * PX;
   const maxAllDay = Math.max(0, ...days.map(d => d.evs.filter(e => e.allDay).length));
   alldayH = maxAllDay ? maxAllDay * 24 + 8 : 0;
+  PX = fitPX(gridHi - gridLo, alldayH);
+  document.documentElement.style.setProperty("--px", PX);
+  document.body.classList.toggle("tight", PX < 0.75);
+  const gridH = (gridHi - gridLo) * PX;
 
   // time labels on the left
   const gutter = h("div", { class: "gutter", "aria-hidden": "true" }, h("div", { style: `height:${HEAD_H + alldayH + 1}px` }));
@@ -2013,7 +2051,7 @@ function renderNav(t) {
       h("strong", { class: "range", text: range })),
     h("div", { class: "nav-new" },
       h("button", { class: "btn small", type: "button", text: "+ Task", title: "New Asana task, placed on your planner", onclick: () => openMeet(quickPre(), "task") }),
-      ...(window.WP ? WP.navButtons.map(b => h("button", { class: "btn small", type: "button", text: b.label, title: b.title || "", onclick: () => b.onClick() })) : []),
+      ...navModuleButtons(),
       window.NO_CALENDAR ? null : h("button", { class: "btn small", type: "button", text: "+ Meeting", title: "New Google Calendar meeting (with Google Meet)", onclick: () => openMeet(quickPre(), "meet") })),
     h("div", { class: "nav-tot", text: `Tasks ${fmtH(t.tasks)} · Meetings ${fmtH(t.meet)}` + (t.tracked ? ` · Tracked ${fmtDur(t.tracked)}` : "") }),
     h("div", { class: "seg", role: "group", "aria-label": "Days to show" }, h("span", { class: "muted", text: "Show" }),
@@ -2575,7 +2613,24 @@ function renderSync() {
   if (data.ev.recordsAt) s.append(h("span", { text: `Everhour entries ${fmtTime(data.ev.recordsAt)}` }));
   s.append(h("span", { text: stateLoaded ? (docRef ? "Plan saved on this computer" : "Plan saved on this device") : "Loading your plan…" }));
 }
-function renderAll() { pendingRender = false; catMemo = new Map(); renderSync(); renderTimer(); renderDays(); renderFilterChips(); renderBacklog(); renderDone(); refreshModal(); if (window.WP) WP.runRender(); }
+function navModuleButtons() {
+  if (!window.WP) return [];
+  const mk = b => h("button", { class: "btn small", type: "button", text: b.label, title: b.title || "", onclick: () => b.onClick() });
+  if (!isCompact()) return WP.navButtons.map(mk);
+  const pinned = WP.navButtons.filter(b => b.pin), rest = WP.navButtons.filter(b => !b.pin);
+  if (rest.length < 3) return WP.navButtons.map(mk);
+  const menu = h("div", { class: "nav-menu" }, ...rest.map(b => { const x = mk(b); x.addEventListener("click", () => more.open = false); return x; }));
+  const more = h("details", { class: "nav-more" }, h("summary", { class: "btn small", text: "More ▾" }), menu);
+  return [...pinned.map(mk), more];
+}
+document.addEventListener("click", e => { for (const d of document.querySelectorAll("details.nav-more[open]")) if (!d.contains(e.target)) d.open = false; });
+// Re-lay out after the window is resized (once you stop dragging, so resizing stays smooth).
+let resizeT = null, lastCompact = null, lastH = innerHeight;
+addEventListener("resize", () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => { const c = isCompact(); if (c !== lastCompact || Math.abs(innerHeight - lastH) > 40 || c) { lastCompact = c; lastH = innerHeight; renderAll(); } }, 300);
+});
+function renderAll() { document.body.classList.toggle("compact-ui", isCompact()); lastCompact = isCompact(); pendingRender = false; catMemo = new Map(); renderSync(); renderTimer(); renderDays(); renderFilterChips(); renderBacklog(); renderDone(); refreshModal(); if (window.WP) WP.runRender(); }
 // Background updates (Asana, Everhour, saved data) wait while you're using a menu, typing, clicking or dragging,
 // so the page never rebuilds the thing you're interacting with. They're applied as soon as you're done.
 let pendingRender = false, pointerDown = false;

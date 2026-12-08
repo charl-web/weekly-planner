@@ -37,7 +37,7 @@
     if (t && t.gid && timerTaskGid() !== t.gid) { await startTimer(t.gid, t.name); toast("Joined " + e.name + " · timer started on " + t.name + "."); }
   }
   window.WPJoin = { join, upcoming };
-  WP.addNavButton({ label: LABEL, title: "Join the meeting that's on now", onClick: join });
+  WP.addNavButton({ label: LABEL, title: "Join the meeting that's on now", onClick: join, pin: true });
   WP.onRender(paint);
   setInterval(paint, 20000);
   document.addEventListener("keydown", ev => {

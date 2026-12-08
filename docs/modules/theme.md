@@ -22,5 +22,7 @@ To install it again (after removing it) or install a newer copy by hand:
 | Appearance | Follow the computer, Light or Dark. |
 | Accent colour | Blue (default), green, purple, orange, pink or teal. |
 | Spacing | Comfortable, or Compact to fit more on screen. |
+| Layout | *Automatic* (default): compact on small screens such as an iPad used as a second screen; *Always compact*; *Always full*. Compact hides the clutter (sync times, totals line), puts module buttons under **More ▾** and lets the task filters scroll sideways. |
+| Fit the day to the window | *Automatic* (default, on small screens), *Always* or *Never*. Shrinks the timeline so the whole working day fits without scrolling. |
 
 Change them in Settings → Modules → Theme → **Options → Save**.

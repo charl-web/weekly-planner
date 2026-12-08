@@ -9,8 +9,8 @@
     }
   },
   "modules": {
-    "version": "2.2.5",
-    "notes": "What's new now opens the changelog for module updates.",
+    "version": "2.3.0",
+    "notes": "Compact layout for small screens; reopens on the same screen.",
     "pack": "https://raw.githubusercontent.com/charl-web/weekly-planner/main/packs/Week-Planner-Modules.zip",
     "list": {
       "asana": "2.2.1",
@@ -22,18 +22,19 @@
       "global-hotkey": "1.0.0",
       "gmail": "1.1.0",
       "google-calendar": "1.3.0",
-      "join-meeting": "1.0.0",
+      "join-meeting": "1.0.1",
       "meeting-tasks": "1.0.1",
       "offline-queue": "1.0.0",
       "planned-vs-tracked": "1.0.0",
-      "planner-ui": "2.2.2",
+      "planner-ui": "2.3.0",
       "recurring-blocks": "1.0.0",
       "reminders": "1.0.0",
       "shortcuts": "1.0.0",
       "slack": "1.0.0",
-      "theme": "1.0.0",
+      "theme": "1.1.0",
       "timesheet-export": "1.0.0",
-      "updates": "1.0.2"
+      "updates": "1.0.2",
+      "window-memory": "1.0.0"
     }
   }
 }

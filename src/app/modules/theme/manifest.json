@@ -1,8 +1,119 @@
-{ "id": "theme", "name": "Theme", "version": "1.0.0", "type": "theme", "defaultOn": true,
-  "description": "Light, dark or follow the computer; accent colour; compact or comfortable spacing.",
+{
+  "id": "theme",
+  "name": "Theme",
+  "version": "1.1.0",
+  "type": "theme",
+  "defaultOn": true,
+  "description": "Light, dark or follow the computer; accent colour; spacing; and a compact layout for small screens (like an iPad as a second screen).",
   "ui": "ui.js",
   "settings": [
-    { "key": "mode", "label": "Appearance", "type": "select", "default": "system", "options": [ { "value": "system", "label": "Follow the computer" }, { "value": "light", "label": "Light" }, { "value": "dark", "label": "Dark" } ] },
-    { "key": "accent", "label": "Accent colour", "type": "select", "default": "default", "options": [ { "value": "default", "label": "Blue (default)" }, { "value": "green", "label": "Green" }, { "value": "purple", "label": "Purple" }, { "value": "orange", "label": "Orange" }, { "value": "pink", "label": "Pink" }, { "value": "teal", "label": "Teal" } ] },
-    { "key": "density", "label": "Spacing", "type": "select", "default": "comfortable", "options": [ { "value": "comfortable", "label": "Comfortable" }, { "value": "compact", "label": "Compact" } ] }
-  ] }
+    {
+      "key": "mode",
+      "label": "Appearance",
+      "type": "select",
+      "default": "system",
+      "options": [
+        {
+          "value": "system",
+          "label": "Follow the computer"
+        },
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        }
+      ]
+    },
+    {
+      "key": "accent",
+      "label": "Accent colour",
+      "type": "select",
+      "default": "default",
+      "options": [
+        {
+          "value": "default",
+          "label": "Blue (default)"
+        },
+        {
+          "value": "green",
+          "label": "Green"
+        },
+        {
+          "value": "purple",
+          "label": "Purple"
+        },
+        {
+          "value": "orange",
+          "label": "Orange"
+        },
+        {
+          "value": "pink",
+          "label": "Pink"
+        },
+        {
+          "value": "teal",
+          "label": "Teal"
+        }
+      ]
+    },
+    {
+      "key": "density",
+      "label": "Spacing",
+      "type": "select",
+      "default": "comfortable",
+      "options": [
+        {
+          "value": "comfortable",
+          "label": "Comfortable"
+        },
+        {
+          "value": "compact",
+          "label": "Compact"
+        }
+      ]
+    },
+    {
+      "key": "layout",
+      "label": "Layout",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Automatic (compact on small screens)"
+        },
+        {
+          "value": "compact",
+          "label": "Always compact"
+        },
+        {
+          "value": "full",
+          "label": "Always full"
+        }
+      ]
+    },
+    {
+      "key": "fit",
+      "label": "Fit the day to the window",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Automatic (on small screens)"
+        },
+        {
+          "value": "on",
+          "label": "Always"
+        },
+        {
+          "value": "off",
+          "label": "Never (full height, scroll)"
+        }
+      ]
+    }
+  ]
+}

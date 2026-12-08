@@ -1,5 +1,11 @@
 # Changelog
 
+## Modules 2.3.0
+- **Small screens (iPad as a second screen):** a compact layout switches on automatically: less clutter, module buttons under **More ▾**, filters scroll sideways, and the whole working day fits the window without scrolling. Change it in Theme → Layout / Fit the day to the window.
+- New: **Window position**: reopens on the same screen, place and size, including after an update.
+- Resizing the window no longer re-lays out the planner until you let go.
+- Planner screen 2.3.0, Theme 1.1.0, Join meeting 1.0.1 (stays visible outside the More menu).
+
 ## Modules 2.2.5
 - Updates 1.0.2: **What's new** on the update bar opens this changelog for module updates (and the release page for new app versions).
 

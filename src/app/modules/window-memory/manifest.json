@@ -1,0 +1,9 @@
+{
+  "id": "window-memory",
+  "name": "Window position",
+  "version": "1.0.0",
+  "type": "core",
+  "defaultOn": true,
+  "description": "Reopens Week Planner on the same screen, at the same place and size, as when you last used it (also after an update).",
+  "main": "main.js"
+}

@@ -104,7 +104,8 @@ Every part of Week Planner is a module, and **all of these come with the app**. 
 | **Meeting tasks** | An Asana task for each meeting, on your Ad Hoc board; follows moves and cancellations | No | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-meeting-tasks.zip) | [guide](docs/modules/meeting-tasks.md) |
 | **Ask Claude** | Opens Claude with a prompt about your plan, only when you click it | No | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-ask-claude.zip) | [guide](docs/modules/ask-claude.md) |
 | **Join meeting** | Top-bar Join button for the meeting on now; starts its timer | Yes | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-join-meeting.zip) | [guide](docs/modules/join-meeting.md) |
-| **Theme** | Light/dark, accent colour, compact layout | Yes | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-theme.zip) | [guide](docs/modules/theme.md) |
+| **Window position** | Reopens on the same screen, place and size (also after updates) | Yes | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-window-memory.zip) | [guide](docs/modules/window-memory.md) |
+| **Theme** | Light/dark, accent colour, compact layout for small screens, fit the day to the window | Yes | [zip](https://github.com/charl-web/weekly-planner/raw/main/packs/Week-Planner-module-theme.zip) | [guide](docs/modules/theme.md) |
 
 How modules work, where they're kept and how to make your own: [docs/modules.md](docs/modules.md)
 

@@ -1,17 +1,59 @@
 {
   "id": "join-meeting",
   "name": "Join meeting",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "feature",
   "defaultOn": true,
   "description": "A Join button in the top bar for the meeting that's on now or about to start (Google Meet, Zoom, Teams, Webex, Whereby). One click joins the call and starts the timer on the meeting's linked task.",
   "ui": "ui.js",
-  "openHosts": ["meet.google.com", "zoom.us", "teams.microsoft.com", "teams.live.com", "webex.com", "whereby.com"],
+  "openHosts": [
+    "meet.google.com",
+    "zoom.us",
+    "teams.microsoft.com",
+    "teams.live.com",
+    "webex.com",
+    "whereby.com"
+  ],
   "settings": [
-    { "key": "lead", "label": "Show the button this many minutes before a meeting", "type": "select", "default": "10", "options": [
-      { "value": "5", "label": "5 minutes" }, { "value": "10", "label": "10 minutes" }, { "value": "15", "label": "15 minutes" }, { "value": "30", "label": "30 minutes" } ] },
-    { "key": "timer", "label": "When I join", "type": "select", "default": "yes", "options": [
-      { "value": "yes", "label": "Also start the timer on the meeting's linked task" },
-      { "value": "no", "label": "Only open the call" } ] }
+    {
+      "key": "lead",
+      "label": "Show the button this many minutes before a meeting",
+      "type": "select",
+      "default": "10",
+      "options": [
+        {
+          "value": "5",
+          "label": "5 minutes"
+        },
+        {
+          "value": "10",
+          "label": "10 minutes"
+        },
+        {
+          "value": "15",
+          "label": "15 minutes"
+        },
+        {
+          "value": "30",
+          "label": "30 minutes"
+        }
+      ]
+    },
+    {
+      "key": "timer",
+      "label": "When I join",
+      "type": "select",
+      "default": "yes",
+      "options": [
+        {
+          "value": "yes",
+          "label": "Also start the timer on the meeting's linked task"
+        },
+        {
+          "value": "no",
+          "label": "Only open the call"
+        }
+      ]
+    }
   ]
 }
