@@ -9,8 +9,8 @@
     }
   },
   "modules": {
-    "version": "2.2.4",
-    "notes": "New: Join meeting button. Zoom/Teams links recognised.",
+    "version": "2.2.5",
+    "notes": "What's new now opens the changelog for module updates.",
     "pack": "https://raw.githubusercontent.com/charl-web/weekly-planner/main/packs/Week-Planner-Modules.zip",
     "list": {
       "asana": "2.2.1",
@@ -33,7 +33,7 @@
       "slack": "1.0.0",
       "theme": "1.0.0",
       "timesheet-export": "1.0.0",
-      "updates": "1.0.1"
+      "updates": "1.0.2"
     }
   }
 }

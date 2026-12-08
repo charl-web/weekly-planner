@@ -15,7 +15,7 @@
     const go = document.createElement("button"); go.className = "btn small primary"; go.textContent = "Update now";
     const later = document.createElement("button"); later.className = "btn small"; later.textContent = "Later";
     const more = document.createElement("button"); more.className = "btn small"; more.textContent = "What's new";
-    more.onclick = () => call("open_page");
+    more.onclick = () => call("open_page", { kind: r.app ? "app" : "modules" });
     later.onclick = () => { bar.remove(); bar = null; };
     go.onclick = async () => {
       go.disabled = later.disabled = true; go.textContent = "Downloading…";

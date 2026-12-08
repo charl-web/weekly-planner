@@ -1,5 +1,8 @@
 # Changelog
 
+## Modules 2.2.5
+- Updates 1.0.2: **What's new** on the update bar opens this changelog for module updates (and the release page for new app versions).
+
 ## Modules 2.2.4
 - New: **Join meeting**: a top-bar Join button (and J key) for the meeting on now or starting soon; starts the timer on its linked task.
 - Every meeting card with a call link shows **Join**.

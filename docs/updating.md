@@ -5,7 +5,7 @@ When the app opens (and once a day while it's open) it checks [`latest.json`](..
 
 - **A new app version:** a bar at the bottom says *Week Planner 2.x is available*. Click **Update now**. The app downloads the version for your computer (about 120–160 MB), closes, swaps itself for the new version and opens again, usually within a minute.
 - **Only newer modules:** the bar says *N module updates are available*. **Update now** installs just those modules and restarts the app. This takes a few seconds.
-- **What's new** opens the release notes. **Later** hides the bar until next time.
+- **What's new** opens the release notes: the [changelog](../CHANGELOG.md) for module updates, the release page for a new app version. **Later** hides the bar until next time.
 
 **Kept every time:** your Asana, Everhour, Slack and Google keys and sign-ins, your plan, settings, module options, backups and the Modules folder location. They live in the app's data folder, which updates never touch.
 

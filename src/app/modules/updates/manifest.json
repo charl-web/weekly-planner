@@ -1,7 +1,7 @@
 {
   "id": "updates",
   "name": "Updates",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "core",
   "defaultOn": true,
   "description": "Checks GitHub for a newer Week Planner or newer modules when the app opens, and shows an Update now button. Your keys, sign-ins and plan are kept.",

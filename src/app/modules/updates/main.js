@@ -138,7 +138,11 @@ start "" "${path.join(dir, exe)}"\r
           return { modules: done, restarting: true };
         } finally { busy = false; }
       },
-      async open_page() { if (repoOk()) shell.openExternal(`https://github.com/${repo}/releases/latest`); return { ok: true }; }
+      // What's new: the release page for a new app version, the changelog for module updates.
+      async open_page(args) {
+        if (repoOk()) shell.openExternal(args && args.kind === "app" ? `https://github.com/${repo}/releases/latest` : `https://github.com/${repo}/blob/main/CHANGELOG.md`);
+        return { ok: true };
+      }
     },
     actions: {
       async update() {   // the same as Update now in the planner, for when the bar isn't showing
