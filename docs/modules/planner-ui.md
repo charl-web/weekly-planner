@@ -21,4 +21,5 @@ To install it again (after removing it) or install a newer copy by hand:
 - **Days on screen:** choose 1, 2, 3 or 5 days; the arrows move through the week.
 - **Categories:** set a task's category (e.g. Maintenance, Ad Hoc, Site Project) to sort and filter.
 - **Links:** link a meeting or email to an Asana task so its ▶ tracks time on that task. Repeating Asana tasks keep their links when Asana creates the next copy.
-- **Hours above each day:** planned and tracked time for that day.
+- **Above each day:** booked hours out of your core day, and **⏱ tracked** time from Everhour (today and past days). The bar shows booked time in blue and tracked time in green on top.
+- **Filters (dropdowns):** Platform (Asana, Email, Slack), Status (scheduled, not scheduled, tracked today, already tracked), Category, Project / sender, Due date, Importance, and Sort. Each shows how many items match; a dropdown that's filtering is highlighted.

@@ -1,5 +1,10 @@
 # Changelog
 
+## Modules 2.4.0
+- **Filters are dropdowns:** Platform, Status (scheduled / tracked), Category, Project / sender, Due date and Importance, each with counts; active filters are highlighted.
+- **Tracked time on each day:** ⏱ tracked time under the date (today and past days), and the day bar shows tracked time in green over booked time.
+- Planner screen 2.4.0.
+
 ## Modules 2.3.0
 - **Small screens (iPad as a second screen):** a compact layout switches on automatically: less clutter, module buttons under **More ▾**, filters scroll sideways, and the whole working day fits the window without scrolling. Change it in Theme → Layout / Fit the day to the window.
 - New: **Window position**: reopens on the same screen, place and size, including after an update.

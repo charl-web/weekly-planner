@@ -9,8 +9,8 @@
     }
   },
   "modules": {
-    "version": "2.3.0",
-    "notes": "Compact layout for small screens; reopens on the same screen.",
+    "version": "2.4.0",
+    "notes": "Filters are dropdowns; tracked time shown on each day.",
     "pack": "https://raw.githubusercontent.com/charl-web/weekly-planner/main/packs/Week-Planner-Modules.zip",
     "list": {
       "asana": "2.2.1",
@@ -26,7 +26,7 @@
       "meeting-tasks": "1.0.1",
       "offline-queue": "1.0.0",
       "planned-vs-tracked": "1.0.0",
-      "planner-ui": "2.3.0",
+      "planner-ui": "2.4.0",
       "recurring-blocks": "1.0.0",
       "reminders": "1.0.0",
       "shortcuts": "1.0.0",

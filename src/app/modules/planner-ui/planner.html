@@ -260,6 +260,11 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .day-head .booked .tag-today { font-size: 10px; }
 .day-head .fill { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--line) 70%, transparent); overflow: hidden; margin-top: 2px; }
 .day-head .fill i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.day-head .fill { position: relative; }
+.day-head .fill:has(b) i { opacity: .35; }
+.day-head .fill b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--good, #1f9d5c); border-radius: 2px; }
+.day-head .load .l-trk { color: var(--good, #1f9d5c); font-weight: 600; white-space: nowrap; }
+.day-head .load .l-trk.none { color: var(--muted); font-weight: 400; }
 .day-head .fill.over i { background: var(--bad); }
 @media (max-width: 700px) { .daynav { margin-left: 0; } .daynav .nav-tot { order: 3; width: 100%; } }
 /* calendar timeline */
@@ -411,8 +416,10 @@ body.compact-ui header.top { gap: 8px 12px; }
 body.compact-ui .daynav { margin: 0 0 6px 0; gap: 6px 10px; }
 body.compact-ui .daynav .nav-tot { display: none; }
 body.compact-ui .daynav .nav-new { flex-wrap: wrap; }
-body.compact-ui .load { display: none; }
-body.compact-ui .filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+body.compact-ui .load .l-plan { display: none; }
+body.compact-ui .load { font-size: 11px; }
+body.compact-ui .filters { gap: 6px; }
+body.compact-ui .filters select { max-width: 200px; }
 body.compact-ui .filters .chips { flex-wrap: nowrap; flex: none; }
 body.compact-ui .filters select, body.compact-ui .filters input { flex: none; }
 body.compact-ui .backlog-list { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
@@ -429,6 +436,8 @@ body.compact-ui .day-head { padding: 8px 8px 6px; }
 body.compact-ui .day-head .row > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.compact-ui .day-head .booked { font-size: 10px; }
 body.compact-ui .day-head .tag-today { display: none; }
+.filters select { max-width: 230px; }
+.filters select.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -458,13 +467,13 @@ body.compact-ui .day-head .tag-today { display: none; }
           <h2 id="backlogTitle">Tasks &amp; emails <span class="muted num" id="backlogCount"></span></h2>
         </div>
         <div class="filters" role="group" aria-label="Filters">
-          <span class="chips" id="typeChips"></span>
-          <span class="chips" id="statusChips"></span>
-          <span class="chips" id="catChips" aria-label="Category"></span>
+          <select id="typeSel" aria-label="Platform"></select>
+          <select id="statusSel" aria-label="Schedule and tracked status"></select>
+          <select id="catSel" aria-label="Category"></select>
           <select id="sourceSel" aria-label="Project or source"></select>
-          <span class="chips" id="dueChips"></span>
+          <select id="dueSel" aria-label="Due date"></select>
           <select id="impSel" aria-label="Importance">
-            <option value="0">Any importance</option>
+            <option value="0">Importance: any</option>
             <option value="3">High only</option>
             <option value="2">Medium and up</option>
             <option value="1">Marked only</option>
@@ -2004,8 +2013,11 @@ function renderDays() {
     const pct = Math.min(100, booked / CORE_H * 100);
     const head = h("div", { class: "day-head", style: `height:${HEAD_H}px` },
       h("div", { class: "row" }, h("h3", { text: dayLabel(k) }), h("span", { class: "booked" }, k === today ? h("span", { class: "tag-today", text: "Today " }) : null, fmtH(booked) + " / " + fmtH(CORE_H))),
-      h("div", { class: "load", title: `${d.planned.length} task(s) planned` }, `Tasks ${fmtH(taskMin / 60)} · Meetings ${fmtH(meetH)}` + (trackedS ? ` · Tracked ${fmtDur(trackedS)}` : "")),
-      h("div", { class: "fill" + (booked > CORE_H ? " over" : ""), title: `${fmtH(booked)} of your ${fmtH(CORE_H)} core day booked (tasks + meetings)` }, h("i", { style: `width:${pct}%` })));
+      h("div", { class: "load", title: `${d.planned.length} task(s) planned` },
+        h("span", { class: "l-plan", text: `Tasks ${fmtH(taskMin / 60)} · Meetings ${fmtH(meetH)}` + ((trackedS || k <= today) ? " · " : "") }),
+        (trackedS || k === today) ? h("span", { class: "l-trk", text: `⏱ ${fmtDur(trackedS)} tracked` }) : (k < today ? h("span", { class: "l-trk none", text: "Nothing tracked" }) : null)),
+      h("div", { class: "fill" + (booked > CORE_H ? " over" : ""), title: `${fmtH(booked)} of your ${fmtH(CORE_H)} core day booked (blue)` + (k <= today ? ` · ${fmtDur(trackedS)} tracked in Everhour (green)` : "") },
+        h("i", { style: `width:${pct}%` }), k <= today ? h("b", { style: `width:${Math.min(100, Math.round(trackedS / 36 / CORE_H))}%` }) : null));
     viewTotals.tasks += taskMin / 60; viewTotals.meet += meetH; viewTotals.tracked += trackedS;
     const allday = h("div", { class: "allday", style: `height:${alldayH}px` }, d.evs.filter(e => e.allDay).map(evCard));
 
@@ -2068,37 +2080,39 @@ function statusOk(it, s) {
   if (s === "tracked") return hasTracked(it);
   return true;
 }
+// The list filters are dropdowns, each showing how many items match.
+function fillSel(id, opts, cur, onPick) {
+  const el = document.getElementById(id);
+  el.replaceChildren(...opts.map(([v, l]) => h("option", { value: v, text: l })));
+  el.value = cur; if (el.value !== cur) el.value = opts[0][0];
+  el.onchange = () => { onPick(el.value); renderBacklog(); renderFilterChips(); };
+  el.classList.toggle("on", el.value !== opts[0][0]);
+}
 function renderFilterChips() {
   const items = allItems().filter(i => !i.completed);
-  const tc = document.getElementById("typeChips"); tc.replaceChildren();
-  [["all", "All"], ["asana", "Asana"], ["email", "Email"], ["slack", "Slack"]].filter(([v]) => !((v === "email" && window.NO_EMAIL) || (v === "slack" && window.NO_SLACK))).forEach(([v, l]) => {
-    const n = v === "all" ? items.length : items.filter(i => i.type === v).length;
-    tc.append(h("button", { class: "chip", type: "button", "aria-pressed": String(filt.type === v), onclick: () => { filt.type = v; filt.source = "all"; renderBacklog(); renderFilterChips(); } }, `${l} `, h("span", { class: "num muted", text: n })));
-  });
-  const sc = document.getElementById("statusChips"); sc.replaceChildren();
+  const cnt = (n) => " (" + n + ")";
+  fillSel("typeSel", [["all", "Platform: all"], ["asana", "Asana"], ["email", "Email"], ["slack", "Slack"]]
+    .filter(([v]) => !((v === "email" && window.NO_EMAIL) || (v === "slack" && window.NO_SLACK)))
+    .map(([v, l]) => [v, l + cnt(v === "all" ? items.length : items.filter(i => i.type === v).length)]), filt.type, v => { filt.type = v; filt.source = "all"; });
   const base = items.filter(i => filt.type === "all" || i.type === filt.type);
-  [["any", "Any status"], ["scheduled", "Scheduled"], ["unscheduled", "Not scheduled"], ["today", "Tracked today"], ["tracked", "Already tracked"]].forEach(([v, l]) => {
-    sc.append(h("button", { class: "chip", type: "button", "aria-pressed": String(filt.status === v), onclick: () => { filt.status = v; renderBacklog(); renderFilterChips(); } }, `${l} `, v === "any" ? null : h("span", { class: "num muted", text: base.filter(i => statusOk(i, v)).length })));
-  });
-  const cc = document.getElementById("catChips"); cc.replaceChildren();
+  fillSel("statusSel", [["any", "Status: any"], ["scheduled", "Scheduled"], ["unscheduled", "Not scheduled"], ["today", "Tracked today"], ["tracked", "Already tracked"]]
+    .map(([v, l]) => [v, v === "any" ? l : l + cnt(base.filter(i => statusOk(i, v)).length)]), filt.status, v => { filt.status = v; });
   const cats = allCats().filter(c => base.some(i => catOf(i) === c) || c === filt.cat);
   if (filt.cat !== "all" && !cats.includes(filt.cat)) filt.cat = "all";
-  cc.append(h("button", { class: "chip", type: "button", "aria-pressed": String(filt.cat === "all"), onclick: () => { filt.cat = "all"; renderBacklog(); renderFilterChips(); }, text: "All categories" }));
-  cats.forEach(c => cc.append(h("button", { class: "chip", type: "button", "aria-pressed": String(filt.cat === c), onclick: () => { filt.cat = c; renderBacklog(); renderFilterChips(); } }, c + " ", h("span", { class: "num muted", text: base.filter(i => catOf(i) === c).length }))));
-  const dc = document.getElementById("dueChips"); dc.replaceChildren();
-  [["any", "Any date"], ["over", "Overdue"], ["today", "Today"], ["week", "Next 5 days"], ["none", "No date"]].forEach(([v, l]) => {
-    dc.append(h("button", { class: "chip", type: "button", "aria-pressed": String(filt.due === v), onclick: () => { filt.due = v; renderBacklog(); renderFilterChips(); }, text: l }));
-  });
+  fillSel("catSel", [["all", "Category: all"], ...cats.map(c => [c, c + cnt(base.filter(i => catOf(i) === c).length)])], filt.cat, v => { filt.cat = v; });
+  fillSel("dueSel", [["any", "Due: any date"], ["over", "Overdue"], ["today", "Due today"], ["week", "Due in the next 5 days"], ["none", "No due date"]], filt.due, v => { filt.due = v; });
   const sel = document.getElementById("sourceSel");
   const projects = [...new Set(items.filter(i => i.type === "asana").map(t => t.project))].sort();
   const senders = [...new Set(data.email.items.map(e => e.sender))].sort();
-  const opts = [h("option", { value: "all", text: "All projects & senders" })];
+  const opts = [h("option", { value: "all", text: "Project / sender: all" })];
   if ((filt.type === "all" || filt.type === "asana") && projects.length) opts.push(h("optgroup", { label: "Asana projects" }, ...projects.map(p => h("option", { value: "p:" + p, text: p }))));
   if ((filt.type === "all" || filt.type === "email") && senders.length) opts.push(h("optgroup", { label: "Email senders" }, ...senders.map(s => h("option", { value: "s:" + s, text: s }))));
   const slackFrom = [...new Set(data.slack.items.map(e => e.sender))].sort();
   if ((filt.type === "all" || filt.type === "slack") && slackFrom.length) opts.push(h("optgroup", { label: "Slack people" }, ...slackFrom.filter(x => !senders.includes(x)).map(s => h("option", { value: "s:" + s, text: s }))));
   sel.replaceChildren(...opts); sel.value = filt.source;
   if (sel.value !== filt.source) { filt.source = "all"; sel.value = "all"; }
+  sel.classList.toggle("on", filt.source !== "all");
+  document.getElementById("impSel").classList.toggle("on", filt.imp > 0);
 }
 /* ---------- categories (worked out from the Asana project name; you can change them) ---------- */
 const BASE_CATS = ["Maintenance", "Ad Hoc", "Site Project", "Internal"];
@@ -2686,8 +2700,8 @@ setInterval(() => { const now = Date.now(), gap = now - lastTick; lastTick = now
 })();
 // Belt and braces: a full refresh every 10 minutes while the app is open.
 setInterval(() => { if (document.visibilityState !== "hidden" && Date.now() - lastFull > 600000) refreshEverything("10 min"); }, 60000);
-document.getElementById("sourceSel").addEventListener("change", e => { filt.source = e.target.value; renderBacklog(); });
-document.getElementById("impSel").addEventListener("change", e => { filt.imp = Number(e.target.value); renderBacklog(); });
+document.getElementById("sourceSel").addEventListener("change", e => { filt.source = e.target.value; renderBacklog(); renderFilterChips(); });
+document.getElementById("impSel").addEventListener("change", e => { filt.imp = Number(e.target.value); renderBacklog(); renderFilterChips(); });
 document.getElementById("sortSel").addEventListener("change", e => { filt.sort = e.target.value; renderBacklog(); });
 document.getElementById("searchBox").addEventListener("input", e => { filt.q = e.target.value; renderBacklog(); });
 document.getElementById("overlay").addEventListener("click", e => { if (e.target.id === "overlay") closeModal(); });
