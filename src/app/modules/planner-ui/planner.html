@@ -438,6 +438,10 @@ body.compact-ui .day-head .booked { font-size: 10px; }
 body.compact-ui .day-head .tag-today { display: none; }
 .filters select { max-width: 230px; }
 .filters select.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.modal.meet.wp-modal { width: fit-content; min-width: min(460px, 100%); max-width: min(1000px, calc(100vw - 32px)); }
+.modal.wp-modal > * { min-width: 0; }
+.modal.wp-modal > :not(.mt-head):not(.mt-foot) { max-width: 100%; overflow-wrap: anywhere; }
+.modal.wp-modal .mt-foot { flex-wrap: wrap; }
 </style>
 </head>
 <body>

@@ -1,5 +1,9 @@
 # Changelog
 
+## Modules 2.5.1
+- Fixed: some pop-ups (Reminders, Hours, Meeting tasks, Ask Claude) were cut off on the right. Pop-ups now grow to fit their content and wrap long text.
+- Planner screen 2.5.1.
+
 ## Modules 2.5.0
 - New: **My reminders**: your own reminders for a date and time (once or repeating), with a notification, a 🔔 on the day and a **🔔 Reminders** button that shows what's due.
 

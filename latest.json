@@ -9,8 +9,8 @@
     }
   },
   "modules": {
-    "version": "2.5.0",
-    "notes": "New: My reminders.",
+    "version": "2.5.1",
+    "notes": "Fix: pop-ups no longer cut off on the right.",
     "pack": "https://raw.githubusercontent.com/charl-web/weekly-planner/main/packs/Week-Planner-Modules.zip",
     "list": {
       "asana": "2.2.1",
@@ -27,7 +27,7 @@
       "my-reminders": "1.0.0",
       "offline-queue": "1.0.0",
       "planned-vs-tracked": "1.0.0",
-      "planner-ui": "2.4.0",
+      "planner-ui": "2.5.1",
       "recurring-blocks": "1.0.0",
       "reminders": "1.0.0",
       "shortcuts": "1.0.0",
