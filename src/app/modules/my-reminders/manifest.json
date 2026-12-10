@@ -1,0 +1,10 @@
+{
+  "id": "my-reminders",
+  "name": "My reminders",
+  "version": "1.0.0",
+  "type": "feature",
+  "defaultOn": true,
+  "description": "Your own reminders for a date and time (once, or repeating), with a notification when they're due and a 🔔 on that day in the planner.",
+  "help": "Reminders are kept on this computer. They pop up while Week Planner is open; one that fell due while it was closed shows as soon as it opens again, and stays under Reminders until you tick it off.",
+  "ui": "ui.js"
+}

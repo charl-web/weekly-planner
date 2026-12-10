@@ -1,5 +1,8 @@
 # Changelog
 
+## Modules 2.5.0
+- New: **My reminders**: your own reminders for a date and time (once or repeating), with a notification, a 🔔 on the day and a **🔔 Reminders** button that shows what's due.
+
 ## Modules 2.4.0
 - **Filters are dropdowns:** Platform, Status (scheduled / tracked), Category, Project / sender, Due date and Importance, each with counts; active filters are highlighted.
 - **Tracked time on each day:** ⏱ tracked time under the date (today and past days), and the day bar shows tracked time in green over booked time.
